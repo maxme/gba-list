@@ -129,12 +129,22 @@ const grade = (mark) => (mark === null ? "unrated" : mark >= 75 ? "good" : mark 
 const hours = (value) => value.toLocaleString("fr-FR") + " h";
 const byName = (a, b) => a.name.localeCompare(b.name, "fr", { numeric: true });
 const nullsLast = (a, b, direction) => (a === null) - (b === null) || (a === null ? 0 : (a - b) * direction);
+// Owned first, then wanted, then the rest.
+const markRank = (game) => ({ owned: 0, wanted: 1 })[markOf(game)] ?? 2;
+const byJapanese = (a, b) => (a.japaneseTitle === "") - (b.japaneseTitle === "")
+  || a.japaneseTitle.localeCompare(b.japaneseTitle, "ja") || byName(a, b);
 const ORDERS = {
   best: (a, b) => (b.count >= 3) - (a.count >= 3) || nullsLast(a.average, b.average, -1) || b.count - a.count || byName(a, b),
+  worst: (a, b) => (b.count >= 3) - (a.count >= 3) || nullsLast(a.average, b.average, 1) || byName(a, b),
+  most: (a, b) => b.count - a.count || nullsLast(a.average, b.average, -1) || byName(a, b),
   name: byName,
+  zname: (a, b) => byName(b, a),
+  japanese: byJapanese,
   old: (a, b) => nullsLast(a.year, b.year, 1) || byName(a, b),
   new: (a, b) => nullsLast(a.year, b.year, -1) || byName(a, b),
   short: (a, b) => nullsLast(a.time, b.time, 1) || byName(a, b),
+  long: (a, b) => nullsLast(a.time, b.time, -1) || byName(a, b),
+  marks: (a, b) => markRank(a) - markRank(b) || byName(a, b),
 };
 
 function picture(url, className, alt) {
@@ -468,7 +478,7 @@ async function start() {
   const timed = games.some((game) => game.time !== null);
   $("#time-filter").hidden = !timed;
   $("#time-credit").hidden = !timed;
-  form.elements.sort.querySelector('[value="short"]').hidden = !timed;
+  for (const value of ["short", "long"]) form.elements.sort.querySelector(`[value="${value}"]`).hidden = !timed;
   readAddress();
   refresh();
   updateProgress();
