@@ -1,0 +1,142 @@
+"""Make the web site: static pages that read a published tab of the Google Sheet.
+
+Only a "Public" tab is meant to be published: it repeats "Essentiel" without your
+columns. Nothing of collection.csv goes into the site.
+"""
+import csv
+import datetime
+import io
+import json
+import re
+import shutil
+import urllib.error
+import urllib.request
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+from . import config, data
+from .collection import HEADERS, OTHER_TITLES
+from .data import DataError
+from .layout import ESSENTIAL_COLUMNS, MINE
+from .scores import summarise
+from .workbook import data_cells
+
+WEB = data.ROOT / "web"
+OUTPUT = data.ROOT / "site"
+SETTINGS = data.MANUAL / "site.json"
+# A list of what may be public: any other column, yours included, stays private.
+PUBLIC = tuple((key, title) for key, title, _ in ESSENTIAL_COLUMNS if key not in MINE + ("cover", "snapshot"))
+PRIVATE_TITLES = set(HEADERS.values()) | set(OTHER_TITLES)
+
+
+def tab_formula(rows):
+    """Formula to type in cell A1 of the "Public" tab."""
+    titles = "|".join(title for _, title in PUBLIC)
+    return (f'=FILTER(Essentiel!1:{rows + 1}, '
+            f'ISNUMBER(MATCH(Essentiel!1:1, SPLIT("{titles}", "|"), 0)))')
+
+
+def _download(url):
+    try:
+        with urllib.request.urlopen(url, timeout=60) as response:
+            return response.read().decode("utf-8-sig", errors="replace")
+    except (urllib.error.URLError, TimeoutError) as error:
+        raise DataError(f"Lien injoignable : {getattr(error, 'reason', error)}")
+
+
+def _header(text):
+    return [title.strip() for title in next(csv.reader(io.StringIO(text)), [])]
+
+
+def check_link(url, download=_download):
+    """Refuse a link that would not work, or that shows your columns."""
+    parts = urlsplit(url.strip())
+    query = parse_qsl(parts.query)
+    if not (parts.scheme == "https" and parts.netloc == "docs.google.com"
+            and re.fullmatch(r"/spreadsheets/d/e/[\w-]+/pub", parts.path) and ("output", "csv") in query):
+        raise DataError("Ce n'est pas un lien de publication CSV. Dans Google Sheets : Fichier › Partager › "
+                        "Publier sur le Web, onglet « Public », format CSV. Le lien contient « /d/e/ » et "
+                        "finit par « output=csv ».")
+
+    def refuse_private(header, what):
+        private = sorted(PRIVATE_TITLES & set(header))
+        if private:
+            raise DataError(f"{what} montre vos colonnes personnelles ({', '.join(private)}). Dans « Publier sur "
+                            "le Web », arrêtez la publication, puis publiez seulement l'onglet « Public ».")
+
+    header = _header(download(url.strip()))
+    refuse_private(header, "Ce lien")
+    if "ID" not in header or "Nom" not in header:
+        raise DataError("Le lien ne donne pas les colonnes attendues. L'onglet « Public » affiche-t-il bien la "
+                        "liste (et pas une erreur) ? La publication peut mettre quelques minutes.")
+    # Without a tab number the link gives the first published tab: "Essentiel" if everything was published.
+    bare = urlunsplit(parts._replace(query=urlencode([(k, v) for k, v in query if k not in ("gid", "single")])))
+    if bare != url.strip():
+        try:
+            first = _header(download(bare))
+        except DataError:
+            return  # nothing else is served
+        refuse_private(first, "La publication")
+
+
+def snapshot(games):
+    """The public columns as CSV text, with the same titles as the sheet."""
+    output = io.StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow([title for _, title in PUBLIC])
+    for game in games:
+        figures = summarise(game)
+        cells = data_cells(game, figures)
+        cells["average"], cells["count"] = figures["average"], figures["count"]
+        writer.writerow(["" if cells.get(key) is None else cells.get(key) for key, _ in PUBLIC])
+    return output.getvalue()
+
+
+def extras(games):
+    """What the sheet does not hold in text: pictures, credits and article.
+
+    Two covers, so that the page can switch: the western one (or the only one),
+    then the Japanese one when it is a different picture.
+    """
+    short = lambda url: url[len(data.IMAGES):] if url.startswith(data.IMAGES) else url
+
+    def entry(game):
+        first = game.get("cover_west_url") or game.get("cover_url") or game.get("cover_jp_url") or ""
+        japanese = game.get("cover_jp_url") or ""
+        return [short(first), short(game.get("snapshot_url") or ""),
+                game.get("developer") or "", game.get("publisher") or "",
+                game.get("summary_url") or game.get("wikipedia_url") or "",
+                short(japanese) if japanese != first else ""]
+
+    return {g["id"]: entry(g) for g in games}
+
+
+def build(games, destination, link="", today=None):
+    """Write the site; other files of the folder (such as .git) are left alone."""
+    if not WEB.is_dir():
+        raise DataError(f"Dossier des pages introuvable : {WEB}")
+    shutil.copytree(WEB, destination, dirs_exist_ok=True)
+    (destination / "data").mkdir(exist_ok=True)
+    (destination / "data" / "snapshot.csv").write_text(snapshot(games), encoding="utf-8")
+    built = (today or datetime.date.today()).isoformat()
+    content = {"built": built, "base": data.IMAGES, "japanese": config.JAPANESE_COVERS, "games": extras(games)}
+    (destination / "data" / "extra.json").write_text(
+        json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (destination / "config.json").write_text(json.dumps({"csv": link}) + "\n", encoding="utf-8")
+    (destination / ".nojekyll").write_text("", encoding="utf-8")  # GitHub Pages: serve the files as they are
+    return destination
+
+
+def load_link(path=None):
+    path = path or SETTINGS
+    if not path.exists():
+        return ""
+    try:
+        return json.loads(path.read_text(encoding="utf-8")).get("csv", "")
+    except (ValueError, AttributeError) as error:
+        raise DataError(f"{path.name} illisible : {error}")
+
+
+def save_link(link, path=None):
+    path = path or SETTINGS
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"csv": link}, indent=2) + "\n", encoding="utf-8")

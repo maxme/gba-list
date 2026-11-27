@@ -1,0 +1,16 @@
+# Personnel : reste sur votre machine, n'est jamais envoyé sur GitHub
+secrets/
+/*.json
+*.xlsx
+data/manual/collection.csv
+data/manual/sync.json
+
+# Fabriqué ou local
+output/
+site/
+.venv/
+__pycache__/
+*.pyc
+*.bak
+*.tmp
+.DS_Store
