@@ -106,7 +106,8 @@ def extras(games, titles=None, regions=None):
         american = regions.get(game["id"], {}).get("us", "")
         european = regions.get(game["id"], {}).get("eu", "")
         first = game.get("cover_west_url") or game.get("cover_url") or game.get("cover_jp_url") or ""
-        japanese = game.get("cover_jp_url") or ""
+        # Japanese: the libretro picture, else the one IGDB gives for this game.
+        japanese = game.get("cover_jp_url") or regions.get(game["id"], {}).get("jp", "")
         return [short(first), short(game.get("snapshot_url") or ""),
                 game.get("developer") or "", game.get("publisher") or "",
                 game.get("summary_url") or game.get("wikipedia_url") or "",

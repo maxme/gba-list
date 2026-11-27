@@ -25,7 +25,7 @@ class CoversTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         path = Path(folder.name) / "covers.csv"
         covers.save([{"id": "spf2", "us": "Super Puzzle Fighter II (USA).png", "eu": ""}], path)
-        self.assertEqual(covers.load(path), {"spf2": {"us": data.IMAGES + "Named_Boxarts/Super%20Puzzle%20Fighter%20II%20%28USA%29.png"}})
+        self.assertEqual(covers.load(path, Path(folder.name) / "none.csv"), {"spf2": {"us": data.IMAGES + "Named_Boxarts/Super%20Puzzle%20Fighter%20II%20%28USA%29.png"}})
 
 
 if __name__ == "__main__":

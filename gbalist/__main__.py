@@ -175,6 +175,15 @@ def command_covers(options):
     us = sum(1 for row in rows if row["us"])
     eu = sum(1 for row in rows if row["eu"])
     print(f"{us} jaquettes américaines et {eu} européennes sur {len(games)} jeux\nEnregistré dans {covers.TABLE}")
+    try:
+        client = igdb.Client(*igdb.credentials())
+    except data.DataError as error:
+        print(f"Jaquettes japonaises IGDB non cherchées : {error}")
+        return
+    print("Recherche des jaquettes japonaises sur IGDB…")
+    japanese_rows = covers.igdb_japanese(games, client)
+    covers.save_igdb(japanese_rows)
+    print(f"{len(japanese_rows)} jaquettes japonaises IGDB\nEnregistré dans {covers.IGDB_TABLE}")
 
 
 def command_japanese(options):
