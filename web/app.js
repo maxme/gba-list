@@ -8,8 +8,9 @@ const PAGE = 60;
 const $ = (selector) => document.querySelector(selector);
 const form = $("#filters");
 const dialog = $("#game");
-const japanese = $("#japanese");
-const CHOICE = "gba-japanese-covers"; // remembered in this browser only
+const COVER = "gba-cover"; // this browser only: "jp", "us" or "eu" (see settings.html)
+const COVER_NAME = { jp: "Japonaise", us: "Américaine", eu: "Européenne" };
+let coverMode = loadCover();
 const MARKS = "gba-marks"; // this browser only: { game id: "owned" | "wanted" }
 const LANGUAGE = "gba-title-language"; // this browser only: "en", "fr" or "ja" (see settings.html)
 const MARK_LABEL = { owned: "Possédé", wanted: "Envie" };
@@ -65,7 +66,7 @@ function toGames(table, extra) {
     const name = read("Nom");
     if (!name) continue;
     const id = read("ID") || name;
-    const [cover, screen, developer, publisher, article, japaneseCover, japaneseTitle, alternative] =
+    const [cover, screen, developer, publisher, article, japaneseCover, japaneseTitle, alternative, americanCover, europeanCover] =
       Object.hasOwn(extra.games, id) ? extra.games[id] : [];
     const image = (path) => (!path ? "" : path.startsWith("https://") ? path : extra.base + path);
     const french = read("Titre français");
@@ -78,6 +79,7 @@ function toGames(table, extra) {
       full: number(read("Durée 100 % (h)")), votes: number(read("Votes durée")),
       cover: image(cover), japaneseCover: image(japaneseCover), screen: image(screen), developer, publisher, article,
       japaneseTitle: japaneseTitle || "",
+      usCover: image(americanCover), euCover: image(europeanCover),
       search: fold([name, french, japaneseTitle, alternative].filter(Boolean).join(" ")),
     });
   }
@@ -144,8 +146,19 @@ function picture(url, className, alt) {
   return image;
 }
 
-// The cover to show: the other one when the preferred one does not exist.
-const boxArt = (game) => (japanese.checked && game.japaneseCover) || game.cover || game.japaneseCover;
+function loadCover() {
+  try {
+    const saved = localStorage.getItem(COVER);
+    return Object.hasOwn(COVER_NAME, saved) ? saved : "jp";
+  } catch { return "jp"; }
+}
+
+// The cover of the region chosen in the settings. When that region has no picture
+// for the game, the western one (or the Japanese one) is shown instead.
+const boxArt = (game) => {
+  const chosen = { jp: game.japaneseCover, us: game.usCover, eu: game.euCover }[coverMode];
+  return chosen || game.cover || game.japaneseCover || game.usCover || game.euCover;
+};
 
 // The small label on a cover: "Possédé" or "Envie", when the game is marked.
 function paintMark(art, game) {
@@ -409,12 +422,7 @@ form.addEventListener("input", refresh);
 $("#reset").addEventListener("click", () => { form.reset(); refresh(); });
 $("#more").addEventListener("click", showMore);
 // Japanese boxes are wide: the frames of the grid follow.
-const frames = () => $("#games").classList.toggle("wide", japanese.checked);
-japanese.addEventListener("change", () => {
-  try { localStorage.setItem(CHOICE, japanese.checked ? "1" : "0"); } catch { /* storage refused */ }
-  frames();
-  refresh();
-});
+const frames = () => $("#games").classList.toggle("wide", coverMode === "jp");
 $("#random").addEventListener("click", () => {
   if (!found.length) return;
   openedHere = true;
@@ -447,9 +455,7 @@ async function start() {
       }
     }
     if (!games.length) games = toGames(parseCSV(await download("data/snapshot.csv", 30000)), extra);
-    let choice = null;
-    try { choice = localStorage.getItem(CHOICE); } catch { /* storage refused */ }
-    japanese.checked = choice === null ? extra.japanese !== false : choice === "1";
+    coverMode = loadCover();
     frames();
     $("#source").textContent = message;
   } catch (error) {

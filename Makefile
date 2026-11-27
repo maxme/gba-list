@@ -3,7 +3,7 @@
 PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 PORT ?= 8000
 
-.PHONY: help setup site serve stop test check build sync sync-dry durations japanese clean
+.PHONY: help setup site serve stop test check build sync sync-dry durations japanese covers clean
 
 help: ## Liste les commandes
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -42,6 +42,9 @@ durations: ## Télécharge les durées de jeu depuis IGDB (secrets/igdb.json)
 
 japanese: ## Télécharge les titres japonais (Wikipédia et Wikidata)
 	$(PY) -m gbalist fetch-japanese
+
+covers: ## Repère les jaquettes américaines et européennes (libretro)
+	$(PY) -m gbalist fetch-covers
 
 clean: ## Supprime les dossiers fabriqués site/ et output/
 	rm -rf site output

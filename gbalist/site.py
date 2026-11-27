@@ -91,7 +91,7 @@ def snapshot(games):
     return output.getvalue()
 
 
-def extras(games, titles=None):
+def extras(games, titles=None, regions=None):
     """What the sheet does not hold in text: pictures, credits and article.
 
     Two covers, so that the page can switch: the western one (or the only one),
@@ -100,15 +100,18 @@ def extras(games, titles=None):
     short = lambda url: url[len(data.IMAGES):] if url.startswith(data.IMAGES) else url
 
     titles = titles or {}
+    regions = regions or {}
 
     def entry(game):
+        american = regions.get(game["id"], {}).get("us", "")
+        european = regions.get(game["id"], {}).get("eu", "")
         first = game.get("cover_west_url") or game.get("cover_url") or game.get("cover_jp_url") or ""
         japanese = game.get("cover_jp_url") or ""
         return [short(first), short(game.get("snapshot_url") or ""),
                 game.get("developer") or "", game.get("publisher") or "",
                 game.get("summary_url") or game.get("wikipedia_url") or "",
                 short(japanese) if japanese != first else "", titles.get(game["id"], ""),
-                game.get("alt_names") or ""]
+                game.get("alt_names") or "", short(american), short(european)]
 
     return {g["id"]: entry(g) for g in games}
 
@@ -134,14 +137,14 @@ def _remove_previous(destination, keep):
             folder.rmdir()
 
 
-def build(games, destination, link="", today=None, titles=None):
+def build(games, destination, link="", today=None, titles=None, regions=None):
     """Write the site; other files of the folder (such as .git) are left alone."""
     if not WEB.is_dir():
         raise DataError(f"Dossier des pages introuvable : {WEB}")
     generated = {
         "data/snapshot.csv": snapshot(games),
         "data/extra.json": json.dumps({"built": (today or datetime.date.today()).isoformat(), "base": data.IMAGES,
-                                       "japanese": config.JAPANESE_COVERS, "games": extras(games, titles)},
+                                       "japanese": config.JAPANESE_COVERS, "games": extras(games, titles, regions)},
                                       ensure_ascii=False, separators=(",", ":")),
         "config.json": json.dumps({"csv": link}) + "\n",
         ".nojekyll": "",  # GitHub Pages: serve the files as they are

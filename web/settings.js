@@ -41,6 +41,23 @@ for (const radio of radios) {
   });
 }
 
+// The region of the covers, as in app.js: a value the page does not know is "jp".
+const COVER = "gba-cover";
+const coverRadios = document.querySelectorAll('input[name="cover"]');
+let savedCover = "jp";
+try { savedCover = localStorage.getItem(COVER) || "jp"; } catch { /* storage refused */ }
+for (const radio of coverRadios) {
+  radio.checked = radio.value === savedCover;
+  radio.addEventListener("change", () => {
+    try {
+      localStorage.setItem(COVER, radio.value);
+      $("#cover-saved").textContent = "Enregistré. La liste reprend ce choix à son prochain affichage.";
+    } catch {
+      $("#cover-saved").textContent = "Le réglage n’a pas pu être enregistré dans ce navigateur.";
+    }
+  });
+}
+
 $("#export").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(readMarks(), null, 2) + "\n"], { type: "application/json" });
   const link = document.createElement("a");

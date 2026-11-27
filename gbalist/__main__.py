@@ -4,7 +4,7 @@ import collections
 import sys
 from pathlib import Path
 
-from . import collection, data, google_sheets, igdb, japanese, site, sync, workbook
+from . import collection, covers, data, google_sheets, igdb, japanese, site, sync, workbook
 from .scores import normalise, summarise
 
 DEFAULT_OUTPUT = data.ROOT / "output" / "Game_Boy_Advance_games.xlsx"
@@ -167,6 +167,16 @@ def _confirmed():
         return False
 
 
+def command_covers(options):
+    games = _load()
+    print("Recherche des jaquettes américaines et européennes sur libretro-thumbnails…")
+    rows = covers.match(games, covers.fetch_names())
+    covers.save(rows)
+    us = sum(1 for row in rows if row["us"])
+    eu = sum(1 for row in rows if row["eu"])
+    print(f"{us} jaquettes américaines et {eu} européennes sur {len(games)} jeux\nEnregistré dans {covers.TABLE}")
+
+
 def command_japanese(options):
     games = _load()
     print("Recherche des titres japonais sur Wikipédia et Wikidata…")
@@ -184,7 +194,7 @@ def command_site(options):
         if link:
             site.check_link(link)
         site.save_link(link)
-    path = site.build(games, options.output, link, titles=japanese.load())
+    path = site.build(games, options.output, link, titles=japanese.load(), regions=covers.load())
     print(f"Site écrit dans {path}")
     if link:
         print("Il lit l'onglet publié de votre feuille.")
@@ -237,6 +247,9 @@ def main(arguments=None):
 
     titles = commands.add_parser("fetch-japanese", help="télécharger les titres japonais (Wikidata)")
     titles.set_defaults(run=command_japanese)
+
+    boxes = commands.add_parser("fetch-covers", help="repérer les jaquettes américaines et européennes (libretro)")
+    boxes.set_defaults(run=command_covers)
 
     syncer = commands.add_parser("sync", help="mettre à jour votre Google Sheet sans changer son lien")
     syncer.add_argument("--sheet", help="lien de la feuille (retenu ensuite)")
