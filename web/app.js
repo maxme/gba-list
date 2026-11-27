@@ -10,6 +10,13 @@ const form = $("#filters");
 const dialog = $("#game");
 const japanese = $("#japanese");
 const CHOICE = "gba-japanese-covers"; // remembered in this browser only
+const MARKS = "gba-marks"; // this browser only: { game id: "owned" | "wanted" }
+const LANGUAGE = "gba-title-language"; // this browser only: "en", "fr" or "ja" (see settings.html)
+const MARK_LABEL = { owned: "Possédé", wanted: "Envie" };
+const LANGUAGE_NAME = { en: "En anglais", fr: "En français", ja: "En japonais" };
+const FILTER_FIELDS = ["q", "type", "year", "time", "sort", "mark", "enough"];
+let marks = loadMarks();
+let language = loadLanguage();
 let games = [];
 let found = [];
 let shown = 0;
@@ -58,7 +65,8 @@ function toGames(table, extra) {
     const name = read("Nom");
     if (!name) continue;
     const id = read("ID") || name;
-    const [cover, screen, developer, publisher, article, japaneseCover] = Object.hasOwn(extra.games, id) ? extra.games[id] : [];
+    const [cover, screen, developer, publisher, article, japaneseCover, japaneseTitle, alternative] =
+      Object.hasOwn(extra.games, id) ? extra.games[id] : [];
     const image = (path) => (!path ? "" : path.startsWith("https://") ? path : extra.base + path);
     const french = read("Titre français");
     list.push({
@@ -69,11 +77,50 @@ function toGames(table, extra) {
       quick: number(read("Durée rapide (h)")), time: number(read("Durée normale (h)")),
       full: number(read("Durée 100 % (h)")), votes: number(read("Votes durée")),
       cover: image(cover), japaneseCover: image(japaneseCover), screen: image(screen), developer, publisher, article,
-      search: fold(name + " " + french),
+      japaneseTitle: japaneseTitle || "",
+      search: fold([name, french, japaneseTitle, alternative].filter(Boolean).join(" ")),
     });
   }
   if (!list.length) throw new Error("aucun jeu");
   return list;
+}
+
+function loadMarks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(MARKS) || "{}");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch { return {}; }
+}
+
+function saveMarks() {
+  try { localStorage.setItem(MARKS, JSON.stringify(marks)); } catch { /* storage refused */ }
+}
+
+function loadLanguage() {
+  try {
+    const saved = localStorage.getItem(LANGUAGE);
+    return Object.hasOwn(LANGUAGE_NAME, saved) ? saved : "en";
+  } catch { return "en"; }
+}
+
+// Pressing the same mark again clears it: a game is owned, wanted, or neither.
+function toggleMark(id, mark) {
+  if (marks[id] === mark) delete marks[id];
+  else marks[id] = mark;
+  saveMarks();
+}
+
+const markOf = (game) => (Object.hasOwn(marks, game.id) ? marks[game.id] : "");
+
+// The title in the chosen language, then the other titles the game has.
+// A title missing in the chosen language falls back to the English name.
+function titles(game) {
+  const all = { en: game.name, fr: game.french, ja: game.japaneseTitle };
+  const main = all[language] || game.name;
+  const others = Object.keys(LANGUAGE_NAME)
+    .filter((lang) => all[lang] && all[lang] !== main)
+    .map((lang) => ({ lang, text: all[lang] }));
+  return { main, others };
 }
 
 const grade = (mark) => (mark === null ? "unrated" : mark >= 75 ? "good" : mark >= 60 ? "fair" : "poor");
@@ -100,17 +147,29 @@ function picture(url, className, alt) {
 // The cover to show: the other one when the preferred one does not exist.
 const boxArt = (game) => (japanese.checked && game.japaneseCover) || game.cover || game.japaneseCover;
 
+// The small label on a cover: "Possédé" or "Envie", when the game is marked.
+function paintMark(art, game) {
+  art.querySelector(":scope > .mark")?.remove();
+  const mark = markOf(game);
+  if (mark) art.append(element("span", "mark " + mark, MARK_LABEL[mark]));
+}
+
 function card(game) {
   const link = element("a", "card");
   link.href = "#" + encodeURIComponent(game.id);
+  link.dataset.id = game.id;
   link.addEventListener("click", () => { openedHere = true; });
   const art = element("span", "art");
   const missing = () => element("span", "noimage", "Pas de jaquette");
   if (boxArt(game)) {
-    const cover = picture(boxArt(game), "", "");
-    cover.addEventListener("error", () => cover.replaceWith(missing()));
+    // The frame pulses until the cover has arrived.
+    art.classList.add("pending");
+    const cover = picture(boxArt(game), "cover", "");
+    cover.addEventListener("load", () => { cover.classList.add("loaded"); art.classList.remove("pending"); });
+    cover.addEventListener("error", () => { cover.replaceWith(missing()); art.classList.remove("pending"); });
     art.append(cover);
   } else art.append(missing());
+  paintMark(art, game);
   // The screenshot is only downloaded when the card is pointed at.
   if (game.screen) {
     const preview = () => {
@@ -123,8 +182,13 @@ function card(game) {
     link.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") once(); });
     link.addEventListener("focus", () => { if (link.matches(":focus-visible")) once(); });
   }
-  link.append(art, element("span", "title", game.name));
-  if (game.french) link.append(element("span", "french", game.french));
+  const { main, others } = titles(game);
+  link.append(art, element("span", "title", main));
+  for (const { lang, text } of others) {
+    const line = element("span", "subtitle", text);
+    line.lang = lang;
+    link.append(line);
+  }
   const meta = element("span", "meta");
   const facts = [game.type, game.year, game.time === null ? "" : hours(game.time)].filter(Boolean).join(", ");
   const score = element("span", "score " + grade(game.average), game.average === null ? "–" : Math.round(game.average));
@@ -143,14 +207,36 @@ function showMore() {
   $("#more").hidden = shown >= found.length;
 }
 
+// The filters in the address bar, so that a search can be shared or come back to.
+function writeAddress() {
+  const params = new URLSearchParams();
+  for (const name of FILTER_FIELDS) {
+    const value = name === "enough" ? (form.elements.enough.checked ? "1" : "") : form.elements[name].value;
+    if (value && !(name === "sort" && value === "best")) params.set(name, value);
+  }
+  const query = params.toString();
+  const address = location.pathname + (query ? "?" + query : "") + location.hash;
+  if (address !== location.pathname + location.search + location.hash) history.replaceState(null, "", address);
+}
+
+function readAddress() {
+  const params = new URLSearchParams(location.search);
+  for (const name of FILTER_FIELDS) {
+    if (!params.has(name)) continue;
+    if (name === "enough") form.elements.enough.checked = params.get(name) === "1";
+    else form.elements[name].value = params.get(name);
+  }
+}
+
 function refresh() {
   const wanted = new FormData(form);
   const words = fold(wanted.get("q")).split(/\s+/).filter(Boolean);
   const type = wanted.get("type"), year = number(wanted.get("year")), time = number(wanted.get("time"));
-  const enough = wanted.has("enough");
+  const enough = wanted.has("enough"), mark = wanted.get("mark");
   found = games.filter((game) => words.every((word) => game.search.includes(word))
     && (!type || game.type === type) && (year === null || game.year === year)
-    && (time === null || (game.time !== null && game.time <= time)) && (!enough || game.count >= 3));
+    && (time === null || (game.time !== null && game.time <= time)) && (!enough || game.count >= 3)
+    && (!mark || (mark === "none" ? !markOf(game) : markOf(game) === mark)));
   found.sort(ORDERS[wanted.get("sort")]);
   $("#count").textContent = found.length === 1 ? "1 jeu" : `${found.length.toLocaleString("fr-FR")} jeux`;
   $("#sort-help").hidden = wanted.get("sort") !== "best";
@@ -159,6 +245,16 @@ function refresh() {
   $("#games").replaceChildren();
   shown = 0;
   showMore();
+  writeAddress();
+}
+
+// How many games are owned, wanted, or still to discover.
+function updateProgress() {
+  const owned = games.filter((game) => markOf(game) === "owned").length;
+  const wanted = games.filter((game) => markOf(game) === "wanted").length;
+  const rest = games.length - owned - wanted;
+  const count = (number) => number.toLocaleString("fr-FR");
+  $("#progress").textContent = `${count(owned)} possédé${owned > 1 ? "s" : ""} · ${count(wanted)} envie${wanted > 1 ? "s" : ""} · ${count(rest)} à découvrir`;
 }
 
 function fact(list, label, value) {
@@ -176,10 +272,28 @@ function section(title, ...content) {
 
 function describe(game) {
   const head = element("header");
-  const name = element("h2", "", game.name);
+  const { main, others } = titles(game);
+  const name = element("h2", "", main);
   name.id = "game-name";
   head.append(name);
-  if (game.french) head.append(element("p", "", "En français : " + game.french));
+  for (const { lang, text } of others) {
+    const line = element("p", "", `${LANGUAGE_NAME[lang]} : ${text}`);
+    line.lang = lang;
+    head.append(line);
+  }
+
+  const marking = element("div", "marking");
+  for (const [mark, label] of Object.entries(MARK_LABEL)) {
+    const button = element("button", "button mark-toggle " + mark, label);
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(markOf(game) === mark));
+    button.addEventListener("click", () => {
+      toggleMark(game.id, mark);
+      describe(game);
+      updateCard(game);
+    });
+    marking.append(button);
+  }
 
   const display = element("div", "display");
   const screen = element("div", "screen");
@@ -208,7 +322,7 @@ function describe(game) {
   fact(facts, "Pour tout finir", game.full === null ? "" : hours(game.full));
   fact(facts, "Envois pour la durée", game.votes);
 
-  const parts = [head, display, facts];
+  const parts = [head, marking, display, facts];
   if (game.summary) parts.push(section("Résumé", element("p", "story", game.summary)));
 
   const marks = element("ul", "marks");
@@ -237,12 +351,36 @@ function describe(game) {
   $("#sheet").replaceChildren(...parts);
 }
 
+// After a mark changes: the cover label updates in place, unless the list is filtered by mark.
+function updateCard(game) {
+  updateProgress();
+  if (form.elements.mark.value) { refresh(); return; }
+  const link = $("#games").querySelector(`a[data-id="${CSS.escape(game.id)}"]`);
+  if (link) paintMark(link.querySelector(".art"), game);
+}
+
+// Previous or next game in the list shown, from the sheet or the keyboard arrows.
+function step(delta) {
+  const current = found.findIndex((game) => game.id === currentId());
+  const target = found[current + delta];
+  if (current === -1 || !target) return;
+  history.replaceState(null, "", location.pathname + location.search + "#" + encodeURIComponent(target.id));
+  followAddress();
+}
+
+function currentId() {
+  try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; }
+}
+
 function followAddress() {
-  let id = "";
-  try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* a damaged address */ }
+  const id = currentId();
   const game = games.find((candidate) => candidate.id === id);
   if (!game) { if (dialog.open) dialog.close(); return; }
   describe(game);
+  const place = found.findIndex((candidate) => candidate.id === id);
+  $("#prev").disabled = place <= 0;
+  $("#next").disabled = place === -1 || place >= found.length - 1;
+  $("#position").textContent = place === -1 ? "" : `${place + 1} / ${found.length}`;
   document.title = game.name + " (Game Boy Advance)";
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
@@ -258,6 +396,13 @@ dialog.addEventListener("close", () => {
 });
 dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 $(".close").addEventListener("click", () => dialog.close());
+$("#prev").addEventListener("click", () => step(-1));
+$("#next").addEventListener("click", () => step(1));
+document.addEventListener("keydown", (event) => {
+  if (!dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === "ArrowLeft") step(-1);
+  else if (event.key === "ArrowRight") step(1);
+});
 window.addEventListener("hashchange", followAddress);
 form.addEventListener("submit", (event) => event.preventDefault());
 form.addEventListener("input", refresh);
@@ -318,7 +463,9 @@ async function start() {
   $("#time-filter").hidden = !timed;
   $("#time-credit").hidden = !timed;
   form.elements.sort.querySelector('[value="short"]').hidden = !timed;
+  readAddress();
   refresh();
+  updateProgress();
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => { if (entries[0].isIntersecting && !$("#more").hidden) showMore(); },
       { rootMargin: "600px" }).observe($(".more"));

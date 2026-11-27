@@ -91,7 +91,7 @@ def snapshot(games):
     return output.getvalue()
 
 
-def extras(games):
+def extras(games, titles=None):
     """What the sheet does not hold in text: pictures, credits and article.
 
     Two covers, so that the page can switch: the western one (or the only one),
@@ -99,30 +99,62 @@ def extras(games):
     """
     short = lambda url: url[len(data.IMAGES):] if url.startswith(data.IMAGES) else url
 
+    titles = titles or {}
+
     def entry(game):
         first = game.get("cover_west_url") or game.get("cover_url") or game.get("cover_jp_url") or ""
         japanese = game.get("cover_jp_url") or ""
         return [short(first), short(game.get("snapshot_url") or ""),
                 game.get("developer") or "", game.get("publisher") or "",
                 game.get("summary_url") or game.get("wikipedia_url") or "",
-                short(japanese) if japanese != first else ""]
+                short(japanese) if japanese != first else "", titles.get(game["id"], ""),
+                game.get("alt_names") or ""]
 
     return {g["id"]: entry(g) for g in games}
 
 
-def build(games, destination, link="", today=None):
+MANIFEST = ".built-files.json"  # what the last build wrote, so the next one can remove what is gone
+
+
+def _remove_previous(destination, keep):
+    """Delete the files the last build wrote and this one does not; other files stay."""
+    path = destination / MANIFEST
+    try:
+        previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    except (ValueError, OSError):
+        previous = []
+    for name in previous:
+        if name in keep:
+            continue
+        target = destination / name
+        target.unlink(missing_ok=True)
+        for folder in target.parents:
+            if folder == destination or any(folder.iterdir()):
+                break
+            folder.rmdir()
+
+
+def build(games, destination, link="", today=None, titles=None):
     """Write the site; other files of the folder (such as .git) are left alone."""
     if not WEB.is_dir():
         raise DataError(f"Dossier des pages introuvable : {WEB}")
+    generated = {
+        "data/snapshot.csv": snapshot(games),
+        "data/extra.json": json.dumps({"built": (today or datetime.date.today()).isoformat(), "base": data.IMAGES,
+                                       "japanese": config.JAPANESE_COVERS, "games": extras(games, titles)},
+                                      ensure_ascii=False, separators=(",", ":")),
+        "config.json": json.dumps({"csv": link}) + "\n",
+        ".nojekyll": "",  # GitHub Pages: serve the files as they are
+    }
+    copied = sorted(path.relative_to(WEB).as_posix() for path in WEB.rglob("*") if path.is_file())
+    written = sorted(set(copied) | set(generated) | {MANIFEST})
+    _remove_previous(destination, set(written))
     shutil.copytree(WEB, destination, dirs_exist_ok=True)
-    (destination / "data").mkdir(exist_ok=True)
-    (destination / "data" / "snapshot.csv").write_text(snapshot(games), encoding="utf-8")
-    built = (today or datetime.date.today()).isoformat()
-    content = {"built": built, "base": data.IMAGES, "japanese": config.JAPANESE_COVERS, "games": extras(games)}
-    (destination / "data" / "extra.json").write_text(
-        json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    (destination / "config.json").write_text(json.dumps({"csv": link}) + "\n", encoding="utf-8")
-    (destination / ".nojekyll").write_text("", encoding="utf-8")  # GitHub Pages: serve the files as they are
+    for name, text in generated.items():
+        target = destination / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+    (destination / MANIFEST).write_text(json.dumps(written, indent=2) + "\n", encoding="utf-8")
     return destination
 
 

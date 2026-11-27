@@ -43,6 +43,20 @@ class BuildTest(unittest.TestCase):
         for name in ("index.html", "app.js", "style.css", ".nojekyll", ".git"):
             self.assertTrue((self.folder / name).exists(), name)
 
+    def test_rebuild_removes_files_that_are_gone(self):
+        (self.folder / ".git").mkdir()
+        site.build(GAMES, self.folder, LINK)
+        old = self.folder / "gone" / "old.woff2"
+        old.parent.mkdir()
+        old.write_bytes(b"old")
+        manifest = self.folder / site.MANIFEST
+        manifest.write_text(json.dumps(["gone/old.woff2"]), encoding="utf-8")
+        site.build(GAMES, self.folder, LINK)
+        self.assertFalse(old.exists())
+        self.assertFalse(old.parent.exists())
+        self.assertTrue((self.folder / ".git").is_dir())
+        self.assertTrue((self.folder / "index.html").exists())
+
     def test_your_collection_never_goes_into_the_site(self):
         games = data.load_games()[0]
         secret = {games[0]["id"]: {"owned": "Oui", "value": "987654"}}

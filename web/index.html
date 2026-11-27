@@ -14,7 +14,10 @@
 <body>
   <header class="masthead">
     <div class="wrap">
-      <h1>Les jeux Game Boy Advance</h1>
+      <div class="masthead-top">
+        <h1>Les jeux Game Boy Advance</h1>
+        <a class="button settings-link" href="settings.html">Réglages</a>
+      </div>
       <p id="source" class="source" role="status">Chargement des jeux…</p>
     </div>
   </header>
@@ -27,6 +30,8 @@
       <label><span>Année</span><select name="year"><option value="">Toutes</option></select></label>
       <label id="time-filter" hidden><span>Durée normale</span>
         <select name="time"><option value="">Peu importe</option><option value="5">5 h au plus</option><option value="10">10 h au plus</option><option value="20">20 h au plus</option></select></label>
+      <label><span>Marques</span>
+        <select name="mark"><option value="">Toutes</option><option value="owned">Possédés</option><option value="wanted">Envies</option><option value="none">Non marqués</option></select></label>
       <label><span>Trier par</span>
         <select name="sort">
           <option value="best">Mieux notés</option>
@@ -42,6 +47,7 @@
   <main class="wrap">
     <div class="summary">
       <p id="count" role="status"></p>
+      <p id="progress" class="progress" role="status"></p>
       <label class="check"><input type="checkbox" id="japanese" checked> <span>Jaquettes japonaises</span></label>
       <button type="button" id="random" class="button">Un jeu au hasard</button>
     </div>
@@ -62,6 +68,11 @@
   <dialog id="game" aria-labelledby="game-name">
     <button type="button" class="close button">Fermer</button>
     <article id="sheet"></article>
+    <nav class="pager" aria-label="Jeux précédent et suivant">
+      <button type="button" id="prev" class="button">← Précédent</button>
+      <span id="position" class="help"></span>
+      <button type="button" id="next" class="button">Suivant →</button>
+    </nav>
   </dialog>
   <noscript><p class="wrap">Ce site a besoin de JavaScript pour afficher les jeux.</p></noscript>
 </body>

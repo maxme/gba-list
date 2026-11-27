@@ -4,7 +4,7 @@ import collections
 import sys
 from pathlib import Path
 
-from . import collection, data, google_sheets, igdb, site, sync, workbook
+from . import collection, data, google_sheets, igdb, japanese, site, sync, workbook
 from .scores import normalise, summarise
 
 DEFAULT_OUTPUT = data.ROOT / "output" / "Game_Boy_Advance_games.xlsx"
@@ -167,6 +167,14 @@ def _confirmed():
         return False
 
 
+def command_japanese(options):
+    games = _load()
+    print("Recherche des titres japonais sur Wikipédia et Wikidata…")
+    rows = japanese.find(games)
+    japanese.save(rows)
+    print(f"{len(rows)} titres japonais trouvés sur {len(games)} jeux\nEnregistré dans {japanese.TITLES}")
+
+
 def command_site(options):
     games = _load()
     if options.csv is None:
@@ -176,7 +184,7 @@ def command_site(options):
         if link:
             site.check_link(link)
         site.save_link(link)
-    path = site.build(games, options.output, link)
+    path = site.build(games, options.output, link, titles=japanese.load())
     print(f"Site écrit dans {path}")
     if link:
         print("Il lit l'onglet publié de votre feuille.")
@@ -226,6 +234,9 @@ def main(arguments=None):
 
     durations = commands.add_parser("fetch-durations", help="télécharger les durées de jeu depuis IGDB")
     durations.set_defaults(run=command_durations)
+
+    titles = commands.add_parser("fetch-japanese", help="télécharger les titres japonais (Wikidata)")
+    titles.set_defaults(run=command_japanese)
 
     syncer = commands.add_parser("sync", help="mettre à jour votre Google Sheet sans changer son lien")
     syncer.add_argument("--sheet", help="lien de la feuille (retenu ensuite)")
