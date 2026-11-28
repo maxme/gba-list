@@ -13,12 +13,14 @@ const COVER = "gba-cover"; // this browser only: "jp", "us" or "eu" (see setting
 const COVER_NAMES = ["jp", "us", "eu"];
 let coverMode = loadCover();
 const MARKS = "gba-marks"; // this browser only: { game id: "owned" | "wanted" }
+const PROGRESS = "gba-progress"; // this browser only: { game id: { finished, rating } }, see loadProgress
 // The language of the titles: "en", "fr" or "ja", chosen in settings.html, else as I18N.titleLanguage says.
 const TITLE_LANGUAGES = ["en", "fr", "ja"];
 const MARK_NAMES = ["owned", "wanted"];
 const { t } = I18N;
 const FILTER_FIELDS = ["q", "type", "year", "time", "sort", "mark", "enough"];
 let marks = loadMarks();
+let progress = loadProgress();
 let language = I18N.titleLanguage();
 let source = { key: "source.loading", vars: {} }; // the message under the title
 let games = [];
@@ -109,6 +111,35 @@ function toggleMark(id, mark) {
 }
 
 const markOf = (game) => (Object.hasOwn(marks, game.id) ? marks[game.id] : "");
+
+// This browser only, kept apart from the marks: { game id: { finished: true, rating: 0 to 10 } }.
+// They match the sheet's "Terminé" and "Ma note (/10)", exported with the settings.
+function loadProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROGRESS) || "{}");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch { return {}; }
+}
+
+function saveProgress() {
+  try { localStorage.setItem(PROGRESS, JSON.stringify(progress)); } catch { /* storage refused */ }
+}
+
+// Changes the finished flag or the rating of a game; an entry with nothing left is removed.
+function setProgress(id, change) {
+  const entry = { ...progress[id], ...change };
+  if (!entry.finished) delete entry.finished;
+  if (!Number.isInteger(entry.rating)) delete entry.rating;
+  if (Object.keys(entry).length) progress[id] = entry;
+  else delete progress[id];
+  saveProgress();
+}
+
+const finishedOf = (game) => progress[game.id]?.finished === true;
+const ratingOf = (game) => {
+  const rating = progress[game.id]?.rating;
+  return Number.isInteger(rating) && rating >= 0 && rating <= 10 ? rating : "";
+};
 
 // The title in the chosen language, then the other titles the game has.
 // A title missing in the chosen language falls back to the English name.
@@ -312,6 +343,24 @@ function describe(game) {
     });
     marking.append(button);
   }
+  const finished = element("button", "button mark-toggle finished", t("mark.finished"));
+  finished.type = "button";
+  finished.setAttribute("aria-pressed", String(finishedOf(game)));
+  finished.addEventListener("click", () => {
+    setProgress(game.id, { finished: !finishedOf(game) });
+    describe(game);
+  });
+  marking.append(finished);
+  const rating = element("label", "rating", t("game.myRating") + " ");
+  const select = document.createElement("select");
+  select.append(new Option(t("game.noRating"), ""));
+  for (let number = 0; number <= 10; number++) select.append(new Option(String(number), String(number)));
+  select.value = String(ratingOf(game));
+  select.addEventListener("change", () => {
+    setProgress(game.id, { rating: select.value === "" ? "" : Number(select.value) });
+  });
+  rating.append(select);
+  marking.append(rating);
 
   const display = element("div", "display");
   const screen = element("div", "screen");
