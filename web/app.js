@@ -163,7 +163,7 @@ const byJapanese = (a, b) => (a.japaneseTitle === "") - (b.japaneseTitle === "")
   || a.japaneseTitle.localeCompare(b.japaneseTitle, "ja") || byName(a, b);
 const ORDERS = {
   best: (a, b) => nullsLast(a.average, b.average, -1) || byName(a, b),
-  worst: (a, b) => (b.count >= 3) - (a.count >= 3) || nullsLast(a.average, b.average, 1) || byName(a, b),
+  worst: (a, b) => nullsLast(a.average, b.average, 1) || byName(a, b),
   most: (a, b) => b.count - a.count || nullsLast(a.average, b.average, -1) || byName(a, b),
   name: byName,
   zname: (a, b) => byName(b, a),
