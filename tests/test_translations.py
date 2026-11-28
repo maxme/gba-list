@@ -41,3 +41,15 @@ class SummaryTranslationsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SiteTranslationsTest(unittest.TestCase):
+    """The site gets the translations of the games that have some, and nothing else changes."""
+
+    def test_translations_travel_with_the_extras_of_their_game(self):
+        from gbalist import site
+
+        games = [{"id": "a", "name": "Alpha"}, {"id": "b", "name": "Beta"}]
+        extras = site.extras(games, summaries={"a": {"en": "Text"}})
+        self.assertEqual(extras["a"][10], {"en": "Text"})
+        self.assertEqual(len(extras["b"]), 10)

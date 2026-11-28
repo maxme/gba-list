@@ -91,7 +91,18 @@ def snapshot(games):
     return output.getvalue()
 
 
-def extras(games, titles=None, regions=None):
+SUMMARIES = data.ROOT / "data" / "translations" / "summaries.json"
+
+
+def load_summaries(path=None):
+    """The translated summaries, by game id: {"en": ..., "ja": ..., "zh": ...}."""
+    path = path or SUMMARIES
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def extras(games, titles=None, regions=None, summaries=None):
     """What the sheet does not hold in text: pictures, credits and article.
 
     Two covers, so that the page can switch: the western one (or the only one),
@@ -101,6 +112,7 @@ def extras(games, titles=None, regions=None):
 
     titles = titles or {}
     regions = regions or {}
+    summaries = summaries or {}
 
     def entry(game):
         american = regions.get(game["id"], {}).get("us", "")
@@ -114,7 +126,8 @@ def extras(games, titles=None, regions=None):
                 short(japanese) if japanese != first else "", titles.get(game["id"], ""),
                 game.get("alt_names") or "", short(american), short(european)]
 
-    return {g["id"]: entry(g) for g in games}
+    # The translations come last, and only for the games that have some.
+    return {g["id"]: entry(g) + ([summaries[g["id"]]] if g["id"] in summaries else []) for g in games}
 
 
 MANIFEST = ".built-files.json"  # what the last build wrote, so the next one can remove what is gone
@@ -138,14 +151,15 @@ def _remove_previous(destination, keep):
             folder.rmdir()
 
 
-def build(games, destination, link="", today=None, titles=None, regions=None):
+def build(games, destination, link="", today=None, titles=None, regions=None, summaries=None):
     """Write the site; other files of the folder (such as .git) are left alone."""
     if not WEB.is_dir():
         raise DataError(f"Dossier des pages introuvable : {WEB}")
     generated = {
         "data/snapshot.csv": snapshot(games),
         "data/extra.json": json.dumps({"built": (today or datetime.date.today()).isoformat(), "base": data.IMAGES,
-                                       "japanese": config.JAPANESE_COVERS, "games": extras(games, titles, regions)},
+                                       "japanese": config.JAPANESE_COVERS,
+                                       "games": extras(games, titles, regions, load_summaries() if summaries is None else summaries)},
                                       ensure_ascii=False, separators=(",", ":")),
         "config.json": json.dumps({"csv": link}) + "\n",
         ".nojekyll": "",  # GitHub Pages: serve the files as they are
