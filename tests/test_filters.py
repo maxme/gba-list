@@ -8,12 +8,13 @@ WEB = data.ROOT / "web"
 
 
 class BestSortTest(unittest.TestCase):
-    def test_best_sorts_by_average_only(self):
-        # "Mieux notés" orders by the average score alone: the number of ratings must not move a game.
+    def test_best_and_worst_sort_by_average_only(self):
+        # "Mieux notés" and "Moins bien notés" order by the average score alone: the number of ratings must not move a game.
         script = (WEB / "app.js").read_text(encoding="utf-8")
-        best = re.search(r"^  best: (.*),$", script, re.M)
-        self.assertIsNotNone(best)
-        self.assertNotIn("count", best.group(1))
+        for order in ("best", "worst"):
+            line = re.search(rf"^  {order}: (.*),$", script, re.M)
+            self.assertIsNotNone(line, order)
+            self.assertNotIn("count", line.group(1), order)
         self.assertNotIn("sort-help", (WEB / "app.js").read_text(encoding="utf-8"))
         self.assertNotIn("sort-help", (WEB / "index.html").read_text(encoding="utf-8"))
         self.assertNotIn("list.sortHelp", (WEB / "i18n.js").read_text(encoding="utf-8"))
