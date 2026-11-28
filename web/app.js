@@ -83,6 +83,7 @@ function toGames(table, extra) {
       quick: number(read("Durée rapide (h)")), time: number(read("Durée normale (h)")),
       full: number(read("Durée 100 % (h)")), votes: number(read("Votes durée")),
       cover: image(cover), japaneseCover: image(japaneseCover), screen: image(screen), developer, publisher, article,
+      translations: (Object.hasOwn(extra.games, id) && extra.games[id][10]) || {},
       japaneseTitle: japaneseTitle || "",
       usCover: image(americanCover), euCover: image(europeanCover),
       search: fold([name, french, japaneseTitle, alternative].filter(Boolean).join(" ")),
@@ -390,8 +391,13 @@ function describe(game) {
   fact(facts, t("game.votes"), game.votes === null ? "" : game.votes.toLocaleString(I18N.locale()));
 
   const parts = [head, marking, display, facts];
-  // The summaries are written in French only.
-  if (game.summary) {
+  // The summaries are written in French. A translation is shown in the interface language when there is one.
+  const translated = I18N.lang !== "fr" ? game.translations[I18N.lang] : "";
+  if (translated) {
+    const story = element("p", "story", translated);
+    story.lang = I18N.lang;
+    parts.push(section(t("game.summaryTranslated"), story, element("p", "", t("game.summaryNote"))));
+  } else if (game.summary) {
     const story = element("p", "story", game.summary);
     story.lang = "fr";
     parts.push(section(t("game.summary"), story));
