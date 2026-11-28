@@ -18,7 +18,7 @@ const PROGRESS = "gba-progress"; // this browser only: { game id: { finished, ra
 const TITLE_LANGUAGES = ["en", "fr", "ja"];
 const MARK_NAMES = ["owned", "wanted"];
 const { t } = I18N;
-const FILTER_FIELDS = ["q", "type", "year", "time", "sort", "mark", "enough"];
+const FILTER_FIELDS = ["q", "type", "year", "time", "sort", "mark"];
 let marks = loadMarks();
 let progress = loadProgress();
 let language = I18N.titleLanguage();
@@ -262,7 +262,7 @@ function showMore() {
 function writeAddress() {
   const params = new URLSearchParams();
   for (const name of FILTER_FIELDS) {
-    const value = name === "enough" ? (form.elements.enough.checked ? "1" : "") : form.elements[name].value;
+    const value = form.elements[name].value;
     if (value && !(name === "sort" && value === "best")) params.set(name, value);
   }
   const query = params.toString();
@@ -273,9 +273,7 @@ function writeAddress() {
 function readAddress() {
   const params = new URLSearchParams(location.search);
   for (const name of FILTER_FIELDS) {
-    if (!params.has(name)) continue;
-    if (name === "enough") form.elements.enough.checked = params.get(name) === "1";
-    else form.elements[name].value = params.get(name);
+    if (params.has(name)) form.elements[name].value = params.get(name);
   }
 }
 
@@ -283,10 +281,10 @@ function refresh() {
   const wanted = new FormData(form);
   const words = fold(wanted.get("q")).split(/\s+/).filter(Boolean);
   const type = wanted.get("type"), year = number(wanted.get("year")), time = number(wanted.get("time"));
-  const enough = wanted.has("enough"), mark = wanted.get("mark");
+  const mark = wanted.get("mark");
   found = games.filter((game) => words.every((word) => game.search.includes(word))
     && (!type || game.type === type) && (year === null || game.year === year)
-    && (time === null || (game.time !== null && game.time <= time)) && (!enough || game.count >= 3)
+    && (time === null || (game.time !== null && game.time <= time))
     && (!mark || (mark === "none" ? !markOf(game) : markOf(game) === mark)));
   found.sort(ORDERS[wanted.get("sort")]);
   $("#count").textContent = t("list.count", { n: found.length });
