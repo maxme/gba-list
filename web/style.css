@@ -129,9 +129,11 @@ body:has(dialog[open]) { overflow: hidden; }
 .pager { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem 1.25rem 1.25rem; }
 .pager .button:disabled { opacity: .45; cursor: default; }
 
-/* Masthead with a link to the settings. */
+/* Masthead with the language and a link to the settings. */
 .masthead-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .settings-link { text-decoration: none; display: inline-flex; align-items: center; }
+.masthead-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.language select { cursor: pointer; }
 
 /* Settings page. */
 .settings { display: grid; gap: 1.5rem; padding-top: 1.25rem; padding-bottom: 1rem; max-width: 42rem; }

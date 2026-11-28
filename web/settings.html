@@ -3,64 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Réglages – Les jeux Game Boy Advance</title>
-  <meta name="description" content="Réglages : langue des titres, sauvegarde de vos marques.">
+  <title data-i18n="settings.page">Réglages – Les jeux Game Boy Advance</title>
+  <meta name="description" data-i18n-attr="content:settings.description" content="Réglages : langue de l’interface, langue des titres, jaquettes, sauvegarde de vos marques.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%233b3486'/%3E%3Crect x='3' y='4' width='10' height='7' fill='%23bfe8c4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer></script>
   <script src="settings.js" defer></script>
 </head>
 <body>
   <header class="masthead">
     <div class="wrap">
       <div class="masthead-top">
-        <h1>Réglages</h1>
-        <a class="button settings-link" href="index.html">Retour à la liste</a>
+        <h1 data-i18n="settings.title">Réglages</h1>
+        <div class="masthead-actions">
+          <label class="language"><span class="visually-hidden" data-i18n="lang.label">Langue de l’interface</span>
+            <select data-language-switch></select></label>
+          <a class="button settings-link" href="index.html" data-i18n="nav.back">Retour à la liste</a>
+        </div>
       </div>
-      <p class="source">Ces réglages restent dans ce navigateur.</p>
+      <p class="source" data-i18n="settings.local">Ces réglages restent dans ce navigateur.</p>
     </div>
   </header>
 
   <main class="wrap settings">
     <section class="setting" aria-labelledby="titles-heading">
-      <h2 id="titles-heading">Langue des titres</h2>
-      <p class="help">Le titre affiché en premier sur la liste et dans la fiche d’un jeu. Un titre absent dans la langue choisie reprend le nom anglais ; les autres titres restent affichés en dessous.</p>
+      <h2 id="titles-heading" data-i18n="settings.titles">Langue des titres</h2>
+      <p class="help" data-i18n="settings.titlesHelp">Le titre affiché en premier sur la liste et dans la fiche d’un jeu. Un titre absent dans la langue choisie reprend le nom anglais ; les autres titres restent affichés en dessous. Tant que vous n’avez pas choisi, elle suit la langue de l’interface.</p>
       <fieldset class="choices">
-        <legend class="visually-hidden">Langue des titres</legend>
-        <label><input type="radio" name="language" value="en"> <span>Anglais</span></label>
-        <label><input type="radio" name="language" value="fr"> <span>Français</span></label>
-        <label><input type="radio" name="language" value="ja"> <span>Japonais</span></label>
+        <legend class="visually-hidden" data-i18n="settings.titles">Langue des titres</legend>
+        <label><input type="radio" name="language" value="en"> <span data-i18n="settings.titleEn">Anglais</span></label>
+        <label><input type="radio" name="language" value="fr"> <span data-i18n="settings.titleFr">Français</span></label>
+        <label><input type="radio" name="language" value="ja"> <span data-i18n="settings.titleJa">Japonais</span></label>
       </fieldset>
       <p id="language-saved" class="help" role="status"></p>
     </section>
 
     <section class="setting" aria-labelledby="covers-heading">
-      <h2 id="covers-heading">Jaquettes</h2>
-      <p class="help">La région dont la jaquette est affichée. Si cette région n’a pas de jaquette pour un jeu, c’est celle de l’occidentale qui s’affiche à la place.</p>
+      <h2 id="covers-heading" data-i18n="settings.covers">Jaquettes</h2>
+      <p class="help" data-i18n="settings.coversHelp">La région dont la jaquette est affichée. Si cette région n’a pas de jaquette pour un jeu, c’est la jaquette occidentale qui s’affiche à la place.</p>
       <fieldset class="choices">
-        <legend class="visually-hidden">Région des jaquettes</legend>
-        <label><input type="radio" name="cover" value="jp"> <span>Japonaise</span></label>
-        <label><input type="radio" name="cover" value="us"> <span>Américaine</span></label>
-        <label><input type="radio" name="cover" value="eu"> <span>Européenne</span></label>
+        <legend class="visually-hidden" data-i18n="settings.coversLegend">Région des jaquettes</legend>
+        <label><input type="radio" name="cover" value="jp"> <span data-i18n="settings.coverJp">Japonaise</span></label>
+        <label><input type="radio" name="cover" value="us"> <span data-i18n="settings.coverUs">Américaine</span></label>
+        <label><input type="radio" name="cover" value="eu"> <span data-i18n="settings.coverEu">Européenne</span></label>
       </fieldset>
       <p id="cover-saved" class="help" role="status"></p>
     </section>
 
     <section class="setting" aria-labelledby="marks-heading">
-      <h2 id="marks-heading">Mes marques</h2>
+      <h2 id="marks-heading" data-i18n="settings.marks">Mes marques</h2>
       <p id="marks-count" class="help" role="status"></p>
-      <p class="help">Les marques « Possédé » et « Envie » ne sont enregistrées que dans ce navigateur. Exportez-les pour les garder ou les retrouver sur un autre appareil.</p>
+      <p class="help" data-i18n="settings.marksHelp">Les marques « Possédé » et « Envie » ne sont enregistrées que dans ce navigateur. Exportez-les pour les garder ou les retrouver sur un autre appareil.</p>
       <div class="actions">
-        <button type="button" id="export" class="button">Exporter mes marques</button>
-        <label class="button file-button">Importer un fichier<input type="file" id="import" accept="application/json,.json"></label>
+        <button type="button" id="export" class="button" data-i18n="settings.export">Exporter mes marques</button>
+        <label class="button file-button"><span data-i18n="settings.import">Importer un fichier</span><input type="file" id="import" accept="application/json,.json"></label>
       </div>
       <p id="marks-message" class="help" role="status"></p>
     </section>
   </main>
 
   <footer class="wrap">
-    <p>Site non officiel, sans lien avec Nintendo.</p>
+    <p data-i18n="footer.unofficial">Site non officiel, sans lien avec Nintendo.</p>
   </footer>
 </body>
 </html>
