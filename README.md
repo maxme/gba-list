@@ -135,6 +135,12 @@ source gratuite autorisant cet usage n'a été trouvée (recherche de novembre 2
 recherche, filtres, tri et fiche de chaque jeu. Sans réglage, le site montre une
 copie des données ; relié à la feuille, il la lit à chaque visite.
 
+L'interface existe en anglais, français, japonais et chinois (mandarin, caractères
+simplifiés) : le choix se fait en haut de chaque page et reste dans le navigateur.
+Sans choix, le site prend la langue du navigateur, sinon l'anglais. Les textes sont
+dans `web/i18n.js` ; les données des jeux (noms, développeurs, résumés) ne sont pas
+traduites, seuls les types de jeu ont un nom dans chaque langue.
+
 Aperçu sur votre machine : `python3 -m http.server -d site 8000`, puis
 <http://localhost:8000>.
 

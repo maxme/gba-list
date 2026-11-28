@@ -1,11 +1,13 @@
 "use strict";
-// The settings of this browser: the language of the titles, and the marks saved
-// with "Possédé" and "Envie" (export and import as a JSON file).
+// The settings of this browser: the language of the titles, the region of the covers, and the
+// marks saved with "owned" and "wanted" (export and import as a JSON file). The language of the
+// interface is chosen at the top of the page (i18n.js, loaded first).
 
 const MARKS = "gba-marks"; // { game id: "owned" | "wanted" }, as in app.js
 const LANGUAGE = "gba-title-language";
 const MARK_VALUES = ["owned", "wanted"];
 const $ = (selector) => document.querySelector(selector);
+const { t } = I18N;
 
 function readMarks() {
   try {
@@ -22,21 +24,23 @@ function showMarkCount() {
   const marks = Object.values(readMarks());
   const owned = marks.filter((mark) => mark === "owned").length;
   const wanted = marks.filter((mark) => mark === "wanted").length;
-  $("#marks-count").textContent = `${owned} possédé${owned > 1 ? "s" : ""}, ${wanted} envie${wanted > 1 ? "s" : ""}.`;
+  $("#marks-count").textContent = t("settings.marksCount", { owned: t("list.owned", { n: owned }), wanted: t("list.wanted", { n: wanted }) });
 }
 
-// The language: a value the page does not know is treated as English.
+// The language of the titles: until one is saved, the one I18N.titleLanguage gives.
 const radios = document.querySelectorAll('input[name="language"]');
-let saved = "en";
-try { saved = localStorage.getItem(LANGUAGE) || "en"; } catch { /* storage refused */ }
+const checkTitleLanguage = () => {
+  const saved = I18N.titleLanguage();
+  for (const radio of radios) radio.checked = radio.value === saved;
+};
+checkTitleLanguage();
 for (const radio of radios) {
-  radio.checked = radio.value === saved;
   radio.addEventListener("change", () => {
     try {
       localStorage.setItem(LANGUAGE, radio.value);
-      $("#language-saved").textContent = "Enregistré. La liste reprend ce choix à son prochain affichage.";
+      $("#language-saved").textContent = t("settings.saved");
     } catch {
-      $("#language-saved").textContent = "Le réglage n’a pas pu être enregistré dans ce navigateur.";
+      $("#language-saved").textContent = t("settings.notSaved");
     }
   });
 }
@@ -51,9 +55,9 @@ for (const radio of coverRadios) {
   radio.addEventListener("change", () => {
     try {
       localStorage.setItem(COVER, radio.value);
-      $("#cover-saved").textContent = "Enregistré. La liste reprend ce choix à son prochain affichage.";
+      $("#cover-saved").textContent = t("settings.saved");
     } catch {
-      $("#cover-saved").textContent = "Le réglage n’a pas pu être enregistré dans ce navigateur.";
+      $("#cover-saved").textContent = t("settings.notSaved");
     }
   });
 }
@@ -67,7 +71,7 @@ $("#export").addEventListener("click", () => {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  $("#marks-message").textContent = "Fichier prêt : gba-marks.json.";
+  $("#marks-message").textContent = t("settings.exported");
 });
 
 $("#import").addEventListener("change", async (event) => {
@@ -79,27 +83,35 @@ $("#import").addEventListener("change", async (event) => {
   try {
     incoming = JSON.parse(await file.text());
   } catch {
-    message.textContent = "Ce fichier n’est pas un export des marques.";
+    message.textContent = t("settings.notExport");
     return;
   }
   if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) {
-    message.textContent = "Ce fichier n’est pas un export des marques.";
+    message.textContent = t("settings.notExport");
     return;
   }
   // Only well-formed marks are kept; an imported mark replaces the one already here for that game.
   const valid = Object.entries(incoming).filter(([id, mark]) => id && MARK_VALUES.includes(mark));
   if (!valid.length) {
-    message.textContent = "Aucune marque valide dans ce fichier.";
+    message.textContent = t("settings.noValid");
     return;
   }
   try {
     writeMarks({ ...readMarks(), ...Object.fromEntries(valid) });
   } catch {
-    message.textContent = "Les marques n’ont pas pu être enregistrées dans ce navigateur.";
+    message.textContent = t("settings.marksNotSaved");
     return;
   }
   showMarkCount();
-  message.textContent = `${valid.length} marque${valid.length > 1 ? "s" : ""} importée${valid.length > 1 ? "s" : ""}.`;
+  message.textContent = t("settings.imported", { n: valid.length });
+});
+
+// Another interface language: the texts written here are written again, and messages that
+// answered an earlier action are cleared.
+document.addEventListener("gba:language", () => {
+  showMarkCount();
+  checkTitleLanguage();
+  for (const id of ["#language-saved", "#cover-saved", "#marks-message"]) $(id).textContent = "";
 });
 
 showMarkCount();

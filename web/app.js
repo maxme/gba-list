@@ -2,6 +2,7 @@
 // The games come from the published tab of the Google Sheet (config.json), or from
 // the copy made by "python3 -m gbalist site" when the tab cannot be read.
 // Everything read is shown as text: nothing from the data is turned into HTML.
+// The texts of the interface come from i18n.js (I18N.t), loaded first.
 
 const SOURCES = ["Metacritic", "GameRankings", "IGN", "GameSpot", "Famitsu", "Nintendo Power", "Game Informer", "Gamekult", "GBAmk2"];
 const PAGE = 60;
@@ -9,15 +10,17 @@ const $ = (selector) => document.querySelector(selector);
 const form = $("#filters");
 const dialog = $("#game");
 const COVER = "gba-cover"; // this browser only: "jp", "us" or "eu" (see settings.html)
-const COVER_NAME = { jp: "Japonaise", us: "Américaine", eu: "Européenne" };
+const COVER_NAMES = ["jp", "us", "eu"];
 let coverMode = loadCover();
 const MARKS = "gba-marks"; // this browser only: { game id: "owned" | "wanted" }
-const LANGUAGE = "gba-title-language"; // this browser only: "en", "fr" or "ja" (see settings.html)
-const MARK_LABEL = { owned: "Possédé", wanted: "Envie" };
-const LANGUAGE_NAME = { en: "En anglais", fr: "En français", ja: "En japonais" };
+// The language of the titles: "en", "fr" or "ja", chosen in settings.html, else as I18N.titleLanguage says.
+const TITLE_LANGUAGES = ["en", "fr", "ja"];
+const MARK_NAMES = ["owned", "wanted"];
+const { t } = I18N;
 const FILTER_FIELDS = ["q", "type", "year", "time", "sort", "mark", "enough"];
 let marks = loadMarks();
-let language = loadLanguage();
+let language = I18N.titleLanguage();
+let source = { key: "source.loading", vars: {} }; // the message under the title
 let games = [];
 let found = [];
 let shown = 0;
@@ -98,13 +101,6 @@ function saveMarks() {
   try { localStorage.setItem(MARKS, JSON.stringify(marks)); } catch { /* storage refused */ }
 }
 
-function loadLanguage() {
-  try {
-    const saved = localStorage.getItem(LANGUAGE);
-    return Object.hasOwn(LANGUAGE_NAME, saved) ? saved : "en";
-  } catch { return "en"; }
-}
-
 // Pressing the same mark again clears it: a game is owned, wanted, or neither.
 function toggleMark(id, mark) {
   if (marks[id] === mark) delete marks[id];
@@ -119,14 +115,14 @@ const markOf = (game) => (Object.hasOwn(marks, game.id) ? marks[game.id] : "");
 function titles(game) {
   const all = { en: game.name, fr: game.french, ja: game.japaneseTitle };
   const main = all[language] || game.name;
-  const others = Object.keys(LANGUAGE_NAME)
+  const others = TITLE_LANGUAGES
     .filter((lang) => all[lang] && all[lang] !== main)
     .map((lang) => ({ lang, text: all[lang] }));
   return { main, others };
 }
 
 const grade = (mark) => (mark === null ? "unrated" : mark >= 75 ? "good" : mark >= 60 ? "fair" : "poor");
-const hours = (value) => value.toLocaleString("fr-FR") + " h";
+const hours = (value) => t("unit.hours", { n: value });
 const byName = (a, b) => a.name.localeCompare(b.name, "fr", { numeric: true });
 const nullsLast = (a, b, direction) => (a === null) - (b === null) || (a === null ? 0 : (a - b) * direction);
 // Owned first, then wanted, then the rest.
@@ -159,7 +155,7 @@ function picture(url, className, alt) {
 function loadCover() {
   try {
     const saved = localStorage.getItem(COVER);
-    return Object.hasOwn(COVER_NAME, saved) ? saved : "jp";
+    return COVER_NAMES.includes(saved) ? saved : "jp";
   } catch { return "jp"; }
 }
 
@@ -170,11 +166,11 @@ const boxArt = (game) => {
   return chosen || game.cover || game.japaneseCover || game.usCover || game.euCover;
 };
 
-// The small label on a cover: "Possédé" or "Envie", when the game is marked.
+// The small label on a cover: owned or wanted, when the game is marked.
 function paintMark(art, game) {
   art.querySelector(":scope > .mark")?.remove();
   const mark = markOf(game);
-  if (mark) art.append(element("span", "mark " + mark, MARK_LABEL[mark]));
+  if (mark) art.append(element("span", "mark " + mark, t("mark." + mark)));
 }
 
 function card(game) {
@@ -183,7 +179,7 @@ function card(game) {
   link.dataset.id = game.id;
   link.addEventListener("click", () => { openedHere = true; });
   const art = element("span", "art");
-  const missing = () => element("span", "noimage", "Pas de jaquette");
+  const missing = () => element("span", "noimage", t("card.noCover"));
   if (boxArt(game)) {
     // The frame pulses until the cover has arrived.
     art.classList.add("pending");
@@ -213,10 +209,10 @@ function card(game) {
     link.append(line);
   }
   const meta = element("span", "meta");
-  const facts = [game.type, game.year, game.time === null ? "" : hours(game.time)].filter(Boolean).join(", ");
+  const facts = [I18N.type(game.type), game.year, game.time === null ? "" : hours(game.time)].filter(Boolean).join(t("card.join"));
   const score = element("span", "score " + grade(game.average), game.average === null ? "–" : Math.round(game.average));
-  score.title = game.average === null ? "Pas de note" : `Note moyenne sur 100, ${game.count} note(s)`;
-  score.setAttribute("aria-label", game.average === null ? "Pas de note" : `Note ${Math.round(game.average)} sur 100`);
+  score.title = game.average === null ? t("score.none") : t("score.title", { n: game.count });
+  score.setAttribute("aria-label", game.average === null ? t("score.none") : t("score.aria", { score: Math.round(game.average) }));
   meta.append(element("span", "", facts), score);
   link.append(meta);
   const item = element("li");
@@ -261,7 +257,7 @@ function refresh() {
     && (time === null || (game.time !== null && game.time <= time)) && (!enough || game.count >= 3)
     && (!mark || (mark === "none" ? !markOf(game) : markOf(game) === mark)));
   found.sort(ORDERS[wanted.get("sort")]);
-  $("#count").textContent = found.length === 1 ? "1 jeu" : `${found.length.toLocaleString("fr-FR")} jeux`;
+  $("#count").textContent = t("list.count", { n: found.length });
   $("#sort-help").hidden = wanted.get("sort") !== "best";
   $("#empty").hidden = found.length > 0;
   $("#random").hidden = found.length === 0;
@@ -276,8 +272,7 @@ function updateProgress() {
   const owned = games.filter((game) => markOf(game) === "owned").length;
   const wanted = games.filter((game) => markOf(game) === "wanted").length;
   const rest = games.length - owned - wanted;
-  const count = (number) => number.toLocaleString("fr-FR");
-  $("#progress").textContent = `${count(owned)} possédé${owned > 1 ? "s" : ""} · ${count(wanted)} envie${wanted > 1 ? "s" : ""} · ${count(rest)} à découvrir`;
+  $("#progress").textContent = [t("list.owned", { n: owned }), t("list.wanted", { n: wanted }), t("list.rest", { n: rest })].join(" · ");
 }
 
 function fact(list, label, value) {
@@ -300,14 +295,14 @@ function describe(game) {
   name.id = "game-name";
   head.append(name);
   for (const { lang, text } of others) {
-    const line = element("p", "", `${LANGUAGE_NAME[lang]} : ${text}`);
+    const line = element("p", "", t("game.titleLine", { language: t("game.titleIn." + lang), title: text }));
     line.lang = lang;
     head.append(line);
   }
 
   const marking = element("div", "marking");
-  for (const [mark, label] of Object.entries(MARK_LABEL)) {
-    const button = element("button", "button mark-toggle " + mark, label);
+  for (const mark of MARK_NAMES) {
+    const button = element("button", "button mark-toggle " + mark, t("mark." + mark));
     button.type = "button";
     button.setAttribute("aria-pressed", String(markOf(game) === mark));
     button.addEventListener("click", () => {
@@ -321,37 +316,42 @@ function describe(game) {
   const display = element("div", "display");
   const screen = element("div", "screen");
   const glass = element("div");
-  const none = "Pas de capture d’écran";
+  const none = t("game.noScreen");
   if (game.screen) {
-    const image = picture(game.screen, "", "Capture d’écran de " + game.name);
+    const image = picture(game.screen, "", t("game.screenAlt", { name: game.name }));
     image.addEventListener("error", () => image.replaceWith(none));
     glass.append(image);
   } else glass.append(none);
   screen.append(glass);
   display.append(screen);
   if (boxArt(game)) {
-    const box = picture(boxArt(game), "box", "Jaquette de " + game.name);
+    const box = picture(boxArt(game), "box", t("game.coverAlt", { name: game.name }));
     box.addEventListener("error", () => box.remove());
     display.append(box);
   }
 
   const facts = element("dl", "facts");
-  fact(facts, "Type de jeu", game.type);
-  fact(facts, "Année", game.year);
-  fact(facts, "Développeur", game.developer);
-  fact(facts, "Éditeur", game.publisher);
-  fact(facts, "Durée rapide", game.quick === null ? "" : hours(game.quick));
-  fact(facts, "Durée normale", game.time === null ? "" : hours(game.time));
-  fact(facts, "Pour tout finir", game.full === null ? "" : hours(game.full));
-  fact(facts, "Envois pour la durée", game.votes);
+  fact(facts, t("game.type"), I18N.type(game.type));
+  fact(facts, t("game.year"), game.year);
+  fact(facts, t("game.developer"), game.developer);
+  fact(facts, t("game.publisher"), game.publisher);
+  fact(facts, t("game.quick"), game.quick === null ? "" : hours(game.quick));
+  fact(facts, t("game.normal"), game.time === null ? "" : hours(game.time));
+  fact(facts, t("game.full"), game.full === null ? "" : hours(game.full));
+  fact(facts, t("game.votes"), game.votes === null ? "" : game.votes.toLocaleString(I18N.locale()));
 
   const parts = [head, marking, display, facts];
-  if (game.summary) parts.push(section("Résumé", element("p", "story", game.summary)));
+  // The summaries are written in French only.
+  if (game.summary) {
+    const story = element("p", "story", game.summary);
+    story.lang = "fr";
+    parts.push(section(t("game.summary"), story));
+  }
 
   const marks = element("ul", "marks");
   const [otherMean, otherCount] = game.others;
   const rows = [...game.marks];
-  if (otherMean !== null) rows.push([`Autres (${otherCount ?? "?"})`, otherMean]);
+  if (otherMean !== null) rows.push([t("game.others", { n: otherCount ?? "?" }), otherMean]);
   for (const [source, mark] of rows) {
     const bar = element("span", "bar");
     const fill = element("span", grade(mark));
@@ -361,11 +361,11 @@ function describe(game) {
     item.append(element("span", "", source), bar, element("b", "", Math.round(mark)));
     marks.append(item);
   }
-  const title = game.average === null ? "Notes sur 100" : `Note moyenne : ${Math.round(game.average)} sur 100`;
-  parts.push(section(title, rows.length ? marks : element("p", "", "Aucune note trouvée pour ce jeu.")));
+  const title = game.average === null ? t("game.scores") : t("game.average", { score: Math.round(game.average) });
+  parts.push(section(title, rows.length ? marks : element("p", "", t("game.noScores"))));
 
   if (game.article && game.article.startsWith("https://")) {
-    const link = element("a", "", "Article Wikipédia");
+    const link = element("a", "", t("game.wikipedia"));
     link.href = game.article;
     const line = element("p");
     line.append(link);
@@ -404,13 +404,13 @@ function followAddress() {
   $("#prev").disabled = place <= 0;
   $("#next").disabled = place === -1 || place >= found.length - 1;
   $("#position").textContent = place === -1 ? "" : `${place + 1} / ${found.length}`;
-  document.title = game.name + " (Game Boy Advance)";
+  document.title = t("game.page", { name: game.name });
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
 
 dialog.addEventListener("close", () => {
-  document.title = "Les jeux Game Boy Advance";
+  document.title = t("site.title");
   if (location.hash) {
     if (openedHere) history.back();
     else history.replaceState(null, "", location.pathname + location.search);
@@ -449,31 +449,58 @@ function options(select, values) {
   select.append(...values.map((value) => new Option(value, value)));
 }
 
+function showSource(key, vars = {}) {
+  source = { key, vars };
+  $("#source").textContent = t(key, vars);
+}
+
+// The game types of the data, by their name in the interface language; the value stays the French name.
+function fillTypes() {
+  const select = form.elements.type;
+  const chosen = select.value;
+  select.replaceChildren(select.options[0]);
+  const values = [...new Set(games.map((g) => g.type).filter(Boolean))];
+  const named = values.map((value) => [I18N.type(value), value]).sort(([a], [b]) => a.localeCompare(b, I18N.locale()));
+  select.append(...named.map(([label, value]) => new Option(label, value)));
+  select.value = chosen;
+}
+
+// Another interface language: everything this script wrote is written again.
+document.addEventListener("gba:language", () => {
+  language = I18N.titleLanguage();
+  showSource(source.key, source.vars);
+  if (!games.length) return;
+  fillTypes();
+  refresh();
+  updateProgress();
+  if (dialog.open) followAddress();
+});
+
 async function start() {
   try {
     const config = JSON.parse(await download("config.json", 20000));
     const extra = JSON.parse(await download("data/extra.json", 30000));
-    const day = new Date(extra.built + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-    let message = `Copie des données du ${day}.`;
+    const built = new Date(extra.built + "T12:00:00");
+    let message = ["source.copy", { day: built }];
     if (config.csv) {
       try {
         games = toGames(parseCSV(await download(config.csv, 12000)), extra);
-        message = "Données lues dans la feuille Google.";
+        message = ["source.sheet", {}];
       } catch (error) {
         console.warn("Feuille non lue :", error);
-        message = `La feuille Google n’a pas pu être lue. Copie des données du ${day}.`;
+        message = ["source.sheetFailed", { day: built }];
       }
     }
     if (!games.length) games = toGames(parseCSV(await download("data/snapshot.csv", 30000)), extra);
     coverMode = loadCover();
     frames();
-    $("#source").textContent = message;
+    showSource(...message);
   } catch (error) {
     console.error(error);
-    $("#source").textContent = "Les jeux n’ont pas pu être chargés. Rechargez la page.";
+    showSource("source.failed");
     return;
   }
-  options(form.elements.type, [...new Set(games.map((g) => g.type).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")));
+  fillTypes();
   options(form.elements.year, [...new Set(games.map((g) => g.year).filter((y) => y !== null))].sort((a, b) => a - b));
   const timed = games.some((game) => game.time !== null);
   $("#time-filter").hidden = !timed;

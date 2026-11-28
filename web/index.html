@@ -3,50 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Les jeux Game Boy Advance</title>
-  <meta name="description" content="Chercher, filtrer et comparer les jeux Game Boy Advance : jaquettes, captures, notes et résumés.">
+  <title data-i18n="site.title">Les jeux Game Boy Advance</title>
+  <meta name="description" data-i18n-attr="content:site.description" content="Chercher, filtrer et comparer les jeux Game Boy Advance : jaquettes, captures, notes et résumés.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://raw.githubusercontent.com https://images.igdb.com; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%233b3486'/%3E%3Crect x='3' y='4' width='10' height='7' fill='%23bfe8c4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <header class="masthead">
     <div class="wrap">
       <div class="masthead-top">
-        <h1>Les jeux Game Boy Advance</h1>
-        <a class="button settings-link" href="settings.html">Réglages</a>
+        <h1 data-i18n="site.title">Les jeux Game Boy Advance</h1>
+        <div class="masthead-actions">
+          <label class="language"><span class="visually-hidden" data-i18n="lang.label">Langue de l’interface</span>
+            <select data-language-switch></select></label>
+          <a class="button settings-link" href="settings.html" data-i18n="nav.settings">Réglages</a>
+        </div>
       </div>
-      <p id="source" class="source" role="status">Chargement des jeux…</p>
+      <p id="source" class="source" role="status" data-i18n="source.loading">Chargement des jeux…</p>
     </div>
   </header>
 
   <form id="filters" class="toolbar" role="search">
     <div class="wrap controls">
-      <label class="search"><span>Chercher un titre</span>
-        <input type="search" name="q" autocomplete="off" placeholder="Metroid, Castlevania…"></label>
-      <label><span>Type de jeu</span><select name="type"><option value="">Tous</option></select></label>
-      <label><span>Année</span><select name="year"><option value="">Toutes</option></select></label>
-      <label id="time-filter" hidden><span>Durée normale</span>
-        <select name="time"><option value="">Peu importe</option><option value="5">5 h au plus</option><option value="10">10 h au plus</option><option value="20">20 h au plus</option></select></label>
-      <label><span>Marques</span>
-        <select name="mark"><option value="">Toutes</option><option value="owned">Possédés</option><option value="wanted">Envies</option><option value="none">Non marqués</option></select></label>
-      <label><span>Trier par</span>
+      <label class="search"><span data-i18n="filter.search">Chercher un titre</span>
+        <input type="search" name="q" autocomplete="off" data-i18n-attr="placeholder:filter.searchPlaceholder" placeholder="Metroid, Castlevania…"></label>
+      <label><span data-i18n="filter.type">Type de jeu</span><select name="type"><option value="" data-i18n="filter.allTypes">Tous</option></select></label>
+      <label><span data-i18n="filter.year">Année</span><select name="year"><option value="" data-i18n="filter.allYears">Toutes</option></select></label>
+      <label id="time-filter" hidden><span data-i18n="filter.time">Durée normale</span>
+        <select name="time"><option value="" data-i18n="filter.anyTime">Peu importe</option><option value="5" data-i18n="filter.upTo" data-i18n-vars='{"n":5}'>5 h au plus</option><option value="10" data-i18n="filter.upTo" data-i18n-vars='{"n":10}'>10 h au plus</option><option value="20" data-i18n="filter.upTo" data-i18n-vars='{"n":20}'>20 h au plus</option></select></label>
+      <label><span data-i18n="filter.marks">Marques</span>
+        <select name="mark"><option value="" data-i18n="filter.allMarks">Toutes</option><option value="owned" data-i18n="filter.owned">Possédés</option><option value="wanted" data-i18n="filter.wanted">Envies</option><option value="none" data-i18n="filter.unmarked">Non marqués</option></select></label>
+      <label><span data-i18n="filter.sort">Trier par</span>
         <select name="sort">
-          <option value="best">Mieux notés</option>
-          <option value="worst">Moins bien notés</option>
-          <option value="most">Le plus de notes</option>
-          <option value="name">Nom (A → Z)</option>
-          <option value="zname">Nom (Z → A)</option>
-          <option value="japanese">Titre japonais</option>
-          <option value="old">Plus anciens</option>
-          <option value="new">Plus récents</option>
-          <option value="short" hidden>Plus courts</option>
-          <option value="long" hidden>Plus longs</option>
-          <option value="marks">Mes marques d’abord</option>
+          <option value="best" data-i18n="sort.best">Mieux notés</option>
+          <option value="worst" data-i18n="sort.worst">Moins bien notés</option>
+          <option value="most" data-i18n="sort.most">Le plus de notes</option>
+          <option value="name" data-i18n="sort.name">Nom (A → Z)</option>
+          <option value="zname" data-i18n="sort.zname">Nom (Z → A)</option>
+          <option value="japanese" data-i18n="sort.japanese">Titre japonais</option>
+          <option value="old" data-i18n="sort.old">Plus anciens</option>
+          <option value="new" data-i18n="sort.new">Plus récents</option>
+          <option value="short" hidden data-i18n="sort.short">Plus courts</option>
+          <option value="long" hidden data-i18n="sort.long">Plus longs</option>
+          <option value="marks" data-i18n="sort.marks">Mes marques d’abord</option>
         </select></label>
-      <label class="check"><input type="checkbox" name="enough"> <span>Au moins 3 notes</span></label>
+      <label class="check"><input type="checkbox" name="enough"> <span data-i18n="filter.enough">Au moins 3 notes</span></label>
     </div>
   </form>
 
@@ -54,31 +59,31 @@
     <div class="summary">
       <p id="count" role="status"></p>
       <p id="progress" class="progress" role="status"></p>
-      <button type="button" id="random" class="button">Un jeu au hasard</button>
+      <button type="button" id="random" class="button" data-i18n="list.random">Un jeu au hasard</button>
     </div>
-    <p id="sort-help" class="help">Les jeux notés par au moins 3 sources sont classés en premier.</p>
+    <p id="sort-help" class="help" data-i18n="list.sortHelp">Les jeux notés par au moins 3 sources sont classés en premier.</p>
     <ul id="games" class="grid"></ul>
     <div id="empty" class="empty" hidden>
-      <p>Aucun jeu ne correspond à ces critères.</p>
-      <button type="button" id="reset" class="button">Effacer les filtres</button>
+      <p data-i18n="list.empty">Aucun jeu ne correspond à ces critères.</p>
+      <button type="button" id="reset" class="button" data-i18n="list.reset">Effacer les filtres</button>
     </div>
-    <p class="more"><button type="button" id="more" class="button" hidden>Afficher plus de jeux</button></p>
+    <p class="more"><button type="button" id="more" class="button" hidden data-i18n="list.more">Afficher plus de jeux</button></p>
   </main>
 
   <footer class="wrap">
-    <p>Liste des jeux et résumés d’après Wikipédia (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA</a>). Notes : Metacritic, Gamekult, GBAmk2 et les publications citées sur Wikipédia. Images : libretro-thumbnails. <span id="time-credit" hidden>Durées de jeu : <a href="https://www.igdb.com/">IGDB</a>.</span></p>
-    <p>Site non officiel, sans lien avec Nintendo. Les jaquettes et captures appartiennent à leurs éditeurs.</p>
+    <p><span data-i18n="footer.list">Liste des jeux et résumés d’après Wikipédia</span> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>). <span data-i18n="footer.scores">Notes : Metacritic, Gamekult, GBAmk2 et les publications citées sur Wikipédia.</span> <span data-i18n="footer.images">Images : libretro-thumbnails.</span> <span id="time-credit" hidden><span data-i18n="footer.times">Durées de jeu :</span> <a href="https://www.igdb.com/">IGDB</a></span></p>
+    <p><span data-i18n="footer.unofficial">Site non officiel, sans lien avec Nintendo.</span> <span data-i18n="footer.rights">Les jaquettes et captures appartiennent à leurs éditeurs.</span></p>
   </footer>
 
   <dialog id="game" aria-labelledby="game-name">
-    <button type="button" class="close button">Fermer</button>
+    <button type="button" class="close button" data-i18n="game.close">Fermer</button>
     <article id="sheet"></article>
-    <nav class="pager" aria-label="Jeux précédent et suivant">
-      <button type="button" id="prev" class="button">← Précédent</button>
+    <nav class="pager" aria-label="Jeux précédent et suivant" data-i18n-attr="aria-label:game.pager">
+      <button type="button" id="prev" class="button" data-i18n="game.prev">← Précédent</button>
       <span id="position" class="help"></span>
-      <button type="button" id="next" class="button">Suivant →</button>
+      <button type="button" id="next" class="button" data-i18n="game.next">Suivant →</button>
     </nav>
   </dialog>
-  <noscript><p class="wrap">Ce site a besoin de JavaScript pour afficher les jeux.</p></noscript>
+  <noscript><p class="wrap" lang="fr">Ce site a besoin de JavaScript pour afficher les jeux.</p><p class="wrap" lang="en">This site needs JavaScript to show the games.</p></noscript>
 </body>
 </html>
