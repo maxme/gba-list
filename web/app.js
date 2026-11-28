@@ -162,7 +162,7 @@ const markRank = (game) => ({ owned: 0, wanted: 1 })[markOf(game)] ?? 2;
 const byJapanese = (a, b) => (a.japaneseTitle === "") - (b.japaneseTitle === "")
   || a.japaneseTitle.localeCompare(b.japaneseTitle, "ja") || byName(a, b);
 const ORDERS = {
-  best: (a, b) => (b.count >= 3) - (a.count >= 3) || nullsLast(a.average, b.average, -1) || b.count - a.count || byName(a, b),
+  best: (a, b) => nullsLast(a.average, b.average, -1) || byName(a, b),
   worst: (a, b) => (b.count >= 3) - (a.count >= 3) || nullsLast(a.average, b.average, 1) || byName(a, b),
   most: (a, b) => b.count - a.count || nullsLast(a.average, b.average, -1) || byName(a, b),
   name: byName,
@@ -288,7 +288,6 @@ function refresh() {
     && (!mark || (mark === "none" ? !markOf(game) : markOf(game) === mark)));
   found.sort(ORDERS[wanted.get("sort")]);
   $("#count").textContent = t("list.count", { n: found.length });
-  $("#sort-help").hidden = wanted.get("sort") !== "best";
   $("#empty").hidden = found.length > 0;
   $("#random").hidden = found.length === 0;
   $("#games").replaceChildren();
