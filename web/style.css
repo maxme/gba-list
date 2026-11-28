@@ -74,6 +74,7 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: #8f84f0;
 .mark.wanted { background: #ffd58a; }
 .marking { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 0; }
 .mark-toggle[aria-pressed="true"] { background: var(--focus); }
+.rating { display: inline-flex; align-items: center; gap: .4rem; }
 .good { background: var(--good); }
 .fair { background: var(--fair); }
 .poor { background: var(--poor); }

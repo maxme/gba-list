@@ -55,11 +55,13 @@
     <section class="setting" aria-labelledby="marks-heading">
       <h2 id="marks-heading" data-i18n="settings.marks">Mes marques</h2>
       <p id="marks-count" class="help" role="status"></p>
-      <p class="help" data-i18n="settings.marksHelp">Les marques « Possédé » et « Envie » ne sont enregistrées que dans ce navigateur. Exportez-les pour les garder ou les retrouver sur un autre appareil.</p>
+      <p class="help" data-i18n="settings.marksHelp">Les marques « Possédé » et « Envie », ainsi que « Terminé » et « Ma note », ne sont enregistrées que dans ce navigateur. Exportez-les pour les garder ou les retrouver sur un autre appareil.</p>
       <div class="actions">
-        <button type="button" id="export" class="button" data-i18n="settings.export">Exporter mes marques</button>
+        <button type="button" id="export" class="button" data-i18n="settings.export">Exporter mes marques et notes</button>
+        <button type="button" id="export-sheet" class="button" data-i18n="settings.exportSheet">Exporter pour la feuille (CSV)</button>
         <label class="button file-button"><span data-i18n="settings.import">Importer un fichier</span><input type="file" id="import" accept="application/json,.json"></label>
       </div>
+      <p class="help" data-i18n="settings.sheetHelp">Les colonnes de la feuille (Possédé, Terminé, Envie, Ma note), à importer avec la commande import-collection. Une case vide y efface la valeur correspondante.</p>
       <p id="marks-message" class="help" role="status"></p>
     </section>
   </main>
