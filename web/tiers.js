@@ -128,7 +128,9 @@ function item(game) {
     art.addEventListener("error", () => art.remove());
     link.append(art);
   }
+  link.title = title; // the whole title on hover, when it is cut short on the board
   const name = document.createElement("span");
+  name.className = "tier-name";
   name.textContent = title;
   link.append(name);
   li.append(link);
