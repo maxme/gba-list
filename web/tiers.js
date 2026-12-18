@@ -169,16 +169,33 @@ for (const zone of document.querySelectorAll("[data-drop]")) {
     // An empty data-drop is the pool: the game has no tier.
     if (zone.dataset.drop) tiers[id] = zone.dataset.drop;
     else delete tiers[id];
+    backup = null;
+    undo.hidden = true;
     saveTiers();
     render();
   });
 }
 
+// The tiers before the last reset: "Annuler" brings them back. Any move cancels it.
+let backup = null;
+const undo = $("#undo");
+
 $("#reset").addEventListener("click", () => {
   if (!confirm(t("tiers.resetConfirm"))) return;
+  backup = tiers;
   tiers = {};
   saveTiers();
   render();
+  undo.hidden = false;
+});
+
+undo.addEventListener("click", () => {
+  if (!backup) return;
+  tiers = backup;
+  backup = null;
+  saveTiers();
+  render();
+  undo.hidden = true;
 });
 
 // Another interface language: the texts this script wrote are written again.
