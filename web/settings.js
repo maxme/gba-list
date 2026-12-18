@@ -6,9 +6,11 @@
 
 const MARKS = "gba-marks"; // { game id: "owned" | "wanted" }, as in app.js
 const PROGRESS = "gba-progress"; // { game id: { finished: true, rating: 0 to 10 } }, as in app.js
+const TIERS = "gba-tiers"; // { game id: "S" | "A" | "B" | "C" | "D" }, as in tiers.js
 const LANGUAGE = "gba-title-language";
 const MARK_VALUES = ["owned", "wanted"];
-const FORMAT = "gba-collection"; // the JSON backup: { format, marks, progress }
+const TIER_VALUES = ["S", "A", "B", "C", "D"];
+const FORMAT = "gba-collection"; // the JSON backup: { format, marks, progress, tiers }
 const $ = (selector) => document.querySelector(selector);
 const { t } = I18N;
 
@@ -32,6 +34,17 @@ function readProgress() {
 
 function writeProgress(progress) {
   localStorage.setItem(PROGRESS, JSON.stringify(progress));
+}
+
+function readTiers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TIERS) || "{}");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch { return {}; }
+}
+
+function writeTiers(tiers) {
+  localStorage.setItem(TIERS, JSON.stringify(tiers));
 }
 
 // Only what the page knows is kept: "finished" when true, "rating" as a whole number from 0 to 10.
@@ -98,7 +111,7 @@ function download(name, text, type) {
 }
 
 $("#export").addEventListener("click", () => {
-  const backup = { format: FORMAT, marks: readMarks(), progress: readProgress() };
+  const backup = { format: FORMAT, marks: readMarks(), progress: readProgress(), tiers: readTiers() };
   download("gba-marks.json", JSON.stringify(backup, null, 2) + "\n", "application/json");
   $("#marks-message").textContent = t("settings.exported");
 });
@@ -153,24 +166,28 @@ $("#import").addEventListener("change", async (event) => {
   const isBackup = incoming.format === FORMAT;
   const incomingMarks = isBackup ? incoming.marks || {} : incoming;
   const incomingProgress = isBackup ? incoming.progress || {} : {};
+  // Tiers exist only in the JSON backup, not in the files of the earlier versions.
+  const incomingTiers = isBackup ? incoming.tiers || {} : {};
   // Only well-formed entries are kept; an imported entry replaces the one already here for that game.
   const validMarks = Object.entries(incomingMarks).filter(([id, mark]) => id && MARK_VALUES.includes(mark));
   const validProgress = Object.entries(incomingProgress)
     .map(([id, entry]) => [id, cleanProgress(entry)])
     .filter(([id, entry]) => id && entry);
-  if (!validMarks.length && !validProgress.length) {
+  const validTiers = Object.entries(incomingTiers).filter(([id, tier]) => id && TIER_VALUES.includes(tier));
+  if (!validMarks.length && !validProgress.length && !validTiers.length) {
     message.textContent = t("settings.noValid");
     return;
   }
   try {
     if (validMarks.length) writeMarks({ ...readMarks(), ...Object.fromEntries(validMarks) });
     if (validProgress.length) writeProgress({ ...readProgress(), ...Object.fromEntries(validProgress) });
+    if (validTiers.length) writeTiers({ ...readTiers(), ...Object.fromEntries(validTiers) });
   } catch {
     message.textContent = t("settings.marksNotSaved");
     return;
   }
   showMarkCount();
-  const games = new Set([...validMarks, ...validProgress].map(([id]) => id)).size;
+  const games = new Set([...validMarks, ...validProgress, ...validTiers].map(([id]) => id)).size;
   message.textContent = t("settings.imported", { n: games });
 });
 
