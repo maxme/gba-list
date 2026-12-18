@@ -108,6 +108,14 @@ function showSource(key, vars = {}) {
 function item(game) {
   const li = document.createElement("li");
   li.className = "tier-item";
+  li.draggable = true;
+  li.dataset.id = game.id;
+  li.addEventListener("dragstart", (event) => {
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", game.id);
+    li.classList.add("dragging");
+  });
+  li.addEventListener("dragend", () => li.classList.remove("dragging"));
   const link = document.createElement("a");
   link.href = "index.html#" + encodeURIComponent(game.id);
   const title = titleOf(game);
@@ -152,6 +160,29 @@ function render() {
   $("#pool").replaceChildren(...pool.map(item));
   $("#tiers-count").textContent = t("tiers.count", { n: owned.length });
   $("#tiers-empty").hidden = owned.length > 0;
+}
+
+// Dragging a game onto a tier row (or onto the pool) places it there. The select does the same without a mouse.
+for (const zone of document.querySelectorAll("[data-drop]")) {
+  zone.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    zone.classList.add("over");
+  });
+  zone.addEventListener("dragleave", (event) => {
+    if (!zone.contains(event.relatedTarget)) zone.classList.remove("over");
+  });
+  zone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    zone.classList.remove("over");
+    const id = event.dataTransfer.getData("text/plain");
+    if (!id) return;
+    // An empty data-drop is the pool: the game has no tier.
+    if (zone.dataset.drop) tiers[id] = zone.dataset.drop;
+    else delete tiers[id];
+    saveTiers();
+    render();
+  });
 }
 
 $("#reset").addEventListener("click", () => {
