@@ -104,7 +104,7 @@ function showSource(key, vars = {}) {
   $("#source").textContent = t(key, vars);
 }
 
-// One game on the board: its cover and title link to the list, the select sets its tier.
+// One game on the board: its cover and title link to the list. Dragging it sets its tier.
 function item(game) {
   const li = document.createElement("li");
   li.className = "tier-item";
@@ -131,18 +131,7 @@ function item(game) {
   const name = document.createElement("span");
   name.textContent = title;
   link.append(name);
-  const select = document.createElement("select");
-  select.setAttribute("aria-label", `${t("tiers.rank")} : ${title}`);
-  select.append(new Option(t("tiers.unranked"), ""));
-  for (const tier of TIERS) select.append(new Option(tier, tier));
-  select.value = tiers[game.id] || "";
-  select.addEventListener("change", () => {
-    if (select.value) tiers[game.id] = select.value;
-    else delete tiers[game.id];
-    saveTiers();
-    render();
-  });
-  li.append(link, select);
+  li.append(link);
   return li;
 }
 
@@ -162,7 +151,7 @@ function render() {
   $("#tiers-empty").hidden = owned.length > 0;
 }
 
-// Dragging a game onto a tier row (or onto the pool) places it there. The select does the same without a mouse.
+// Dragging a game onto a tier row (or onto the pool) places it there.
 for (const zone of document.querySelectorAll("[data-drop]")) {
   zone.addEventListener("dragover", (event) => {
     event.preventDefault();
