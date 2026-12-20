@@ -6,11 +6,12 @@
   <title data-i18n="settings.page">Réglages – Les jeux Game Boy Advance</title>
   <meta name="description" data-i18n-attr="content:settings.description" content="Réglages : langue de l’interface, langue des titres, jaquettes, sauvegarde de vos marques.">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://raw.githubusercontent.com; connect-src 'self' https://pb.bia.is; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%233b3486'/%3E%3Crect x='3' y='4' width='10' height='7' fill='%23bfe8c4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script src="i18n.js" defer></script>
   <script src="settings.js" defer></script>
+  <script src="sync.js" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -63,6 +64,25 @@
       </div>
       <p class="help" data-i18n="settings.sheetHelp">Les colonnes de la feuille (Possédé, Terminé, Envie, Ma note), à importer avec la commande import-collection. Une case vide y efface la valeur correspondante.</p>
       <p id="marks-message" class="help" role="status"></p>
+    </section>
+
+    <section class="setting" aria-labelledby="sync-heading">
+      <h2 id="sync-heading" data-i18n="sync.title">Synchronisation</h2>
+      <p class="help" data-i18n="sync.help">Gardez vos marques, votre avancement et votre tier list sur tous vos appareils. Un compte suffit (email et mot de passe). Sans connexion, rien ne quitte ce navigateur.</p>
+      <p id="sync-status" class="help" role="status"></p>
+      <form id="sync-form" class="sync-form">
+        <label><span data-i18n="sync.email">Email</span>
+          <input type="email" id="sync-email" autocomplete="username" required></label>
+        <label><span data-i18n="sync.password">Mot de passe</span>
+          <input type="password" id="sync-password" autocomplete="current-password" minlength="8" required></label>
+        <div class="actions">
+          <button type="button" id="sync-signin" class="button" data-i18n="sync.signIn">Se connecter</button>
+          <button type="button" id="sync-signup" class="button" data-i18n="sync.signUp">Créer un compte</button>
+          <button type="button" id="sync-now" class="button" data-i18n="sync.now" hidden>Synchroniser maintenant</button>
+          <button type="button" id="sync-out" class="button" data-i18n="sync.signOut" hidden>Se déconnecter</button>
+        </div>
+      </form>
+      <p id="sync-message" class="help" role="status"></p>
     </section>
   </main>
 

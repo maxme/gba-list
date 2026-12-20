@@ -164,3 +164,8 @@ body:has(dialog[open]) { overflow: hidden; }
 .tier-item.dragging { opacity: .4; }
 [data-drop].over { outline: 2px dashed var(--focus); outline-offset: 2px; }
 .tier-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.2; }
+
+.sync-form { display: grid; gap: .6rem; max-width: 26rem; margin-bottom: .75rem; }
+.sync-form input { font: inherit; padding: .4rem .5rem; }
+.actions [hidden] { display: none !important; }
+.sync-form label { display: flex; flex-direction: column; gap: .25rem; }
