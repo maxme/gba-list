@@ -13,7 +13,7 @@ const COVER = "gba-cover"; // this browser only: "jp", "us" or "eu" (see setting
 const COVER_NAMES = ["jp", "us", "eu"];
 let coverMode = loadCover();
 const MARKS = "gba-marks"; // this browser only: { game id: "owned" | "wanted" }
-const PROGRESS = "gba-progress"; // this browser only: { game id: { finished, rating } }, see loadProgress
+const PROGRESS = "gba-progress"; // this browser only: { game id: { finished, rating, acquired, ended, note } }, see loadProgress
 // The language of the titles: "en", "fr" or "ja", chosen in settings.html, else as I18N.titleLanguage says.
 const TITLE_LANGUAGES = ["en", "fr", "ja"];
 const MARK_NAMES = ["owned", "wanted"];
@@ -113,8 +113,13 @@ function toggleMark(id, mark) {
 
 const markOf = (game) => (Object.hasOwn(marks, game.id) ? marks[game.id] : "");
 
-// This browser only, kept apart from the marks: { game id: { finished: true, rating: 0 to 10 } }.
-// They match the sheet's "Terminé" and "Ma note (/10)", exported with the settings.
+// This browser only, kept apart from the marks: { game id: { finished: true, rating: 0 to 10,
+// acquired: "YYYY-MM-DD", ended: "YYYY-MM-DD", note: "text" } }. The first two match the sheet's
+// "Terminé" and "Ma note (/10)", exported with the settings; the others stay in the JSON backup.
+const NOTE_MAX = 2000; // as in settings.js
+const isDate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+  && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+
 function loadProgress() {
   try {
     const saved = JSON.parse(localStorage.getItem(PROGRESS) || "{}");
@@ -126,11 +131,15 @@ function saveProgress() {
   try { localStorage.setItem(PROGRESS, JSON.stringify(progress)); } catch { /* storage refused */ }
 }
 
-// Changes the finished flag or the rating of a game; an entry with nothing left is removed.
+// Changes the finished flag, the rating, the dates or the note of a game; an entry with nothing left is removed.
 function setProgress(id, change) {
   const entry = { ...progress[id], ...change };
   if (!entry.finished) delete entry.finished;
   if (!Number.isInteger(entry.rating)) delete entry.rating;
+  if (!isDate(entry.acquired)) delete entry.acquired;
+  if (!isDate(entry.ended)) delete entry.ended;
+  if (typeof entry.note !== "string" || !entry.note.trim()) delete entry.note;
+  else entry.note = entry.note.slice(0, NOTE_MAX);
   if (Object.keys(entry).length) progress[id] = entry;
   else delete progress[id];
   saveProgress();
@@ -141,6 +150,8 @@ const ratingOf = (game) => {
   const rating = progress[game.id]?.rating;
   return Number.isInteger(rating) && rating >= 0 && rating <= 10 ? rating : "";
 };
+const dateOf = (game, key) => (isDate(progress[game.id]?.[key]) ? progress[game.id][key] : "");
+const noteOf = (game) => (typeof progress[game.id]?.note === "string" ? progress[game.id].note : "");
 
 // The title in the chosen language, then the other titles the game has.
 // A title missing in the chosen language falls back to the English name.
@@ -360,6 +371,25 @@ function describe(game) {
   rating.append(select);
   marking.append(rating);
 
+  // The dates and the personal note, saved as they are typed.
+  const personal = element("div", "personal");
+  for (const [key, label] of [["acquired", t("game.acquired")], ["ended", t("game.ended")]]) {
+    const field = element("label", "field", label + " ");
+    const input = document.createElement("input");
+    input.type = "date";
+    input.value = dateOf(game, key);
+    input.addEventListener("input", () => setProgress(game.id, { [key]: input.value }));
+    field.append(input);
+    personal.append(field);
+  }
+  const noteField = element("label", "note", t("game.note"));
+  const area = document.createElement("textarea");
+  area.maxLength = NOTE_MAX;
+  area.value = noteOf(game);
+  area.addEventListener("input", () => setProgress(game.id, { note: area.value }));
+  noteField.append(area);
+  personal.append(noteField);
+
   const display = element("div", "display");
   const screen = element("div", "screen");
   const glass = element("div");
@@ -387,7 +417,7 @@ function describe(game) {
   fact(facts, t("game.full"), game.full === null ? "" : hours(game.full));
   fact(facts, t("game.votes"), game.votes === null ? "" : game.votes.toLocaleString(I18N.locale()));
 
-  const parts = [head, marking, display, facts];
+  const parts = [head, marking, personal, display, facts];
   // The summaries are written in French. A translation is shown in the interface language when there is one.
   const translated = I18N.lang !== "fr" ? game.translations[I18N.lang] : "";
   if (translated) {

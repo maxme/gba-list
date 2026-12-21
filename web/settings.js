@@ -5,7 +5,8 @@
 // interface is chosen at the top of the page (i18n.js, loaded first).
 
 const MARKS = "gba-marks"; // { game id: "owned" | "wanted" }, as in app.js
-const PROGRESS = "gba-progress"; // { game id: { finished: true, rating: 0 to 10 } }, as in app.js
+const PROGRESS = "gba-progress"; // { game id: { finished, rating, acquired, ended, note } }, as in app.js
+const NOTE_MAX = 2000; // as in app.js
 const TIERS = "gba-tiers"; // { game id: "S" | "A" | "B" | "C" | "D" }, as in tiers.js
 const LANGUAGE = "gba-title-language";
 const MARK_VALUES = ["owned", "wanted"];
@@ -47,12 +48,19 @@ function writeTiers(tiers) {
   localStorage.setItem(TIERS, JSON.stringify(tiers));
 }
 
-// Only what the page knows is kept: "finished" when true, "rating" as a whole number from 0 to 10.
+// Only what the page knows is kept: "finished" when true, "rating" as a whole number from 0 to 10,
+// "acquired" and "ended" as dates (YYYY-MM-DD), "note" as text.
+const isDate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+  && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+
 function cleanProgress(entry) {
   if (!entry || typeof entry !== "object") return null;
   const clean = {};
   if (entry.finished === true) clean.finished = true;
   if (Number.isInteger(entry.rating) && entry.rating >= 0 && entry.rating <= 10) clean.rating = entry.rating;
+  if (isDate(entry.acquired)) clean.acquired = entry.acquired;
+  if (isDate(entry.ended)) clean.ended = entry.ended;
+  if (typeof entry.note === "string" && entry.note.trim()) clean.note = entry.note.slice(0, NOTE_MAX);
   return Object.keys(clean).length ? clean : null;
 }
 
