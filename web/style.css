@@ -136,7 +136,7 @@ body:has(dialog[open]) { overflow: hidden; }
 
 /* Masthead: the same menu on every page, the current page in white, then the language. */
 .masthead-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-.masthead-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.masthead-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 .site-nav { display: flex; gap: .4rem; flex-wrap: wrap; }
 .site-nav a { color: #fff; text-decoration: none; font-weight: 700; white-space: nowrap; padding: .45rem .95rem; border-radius: 2rem; border: 2px solid rgb(255 255 255 / .4); }
 .site-nav a:hover { background: var(--shell-deep); border-color: #fff; }
