@@ -50,5 +50,28 @@ class SheetExportTest(unittest.TestCase):
         self.assertEqual(result["alpha"]["owned"], "Oui")
 
 
+class ProgressFieldsTest(unittest.TestCase):
+    """The dates and the note kept with the progress (web/app.js and web/settings.js) must agree."""
+
+    def read(self, name):
+        return (data.ROOT / "web" / name).read_text(encoding="utf-8")
+
+    def test_note_limit_is_the_same_on_both_pages(self):
+        limit = re.compile(r"const NOTE_MAX = (\d+);")
+        found = {name: limit.search(self.read(name)) for name in ("app.js", "settings.js")}
+        self.assertTrue(all(found.values()))
+        self.assertEqual(found["app.js"].group(1), found["settings.js"].group(1))
+
+    def test_both_pages_check_the_dates_the_same_way(self):
+        for name in ("app.js", "settings.js"):
+            self.assertIn("const isDate = (value)", self.read(name), name)
+            self.assertIn("toISOString().slice(0, 10) === value", self.read(name), name)
+
+    def test_settings_keep_the_new_fields(self):
+        text = self.read("settings.js")
+        for key in ("acquired", "ended", "note"):
+            self.assertIn(f"clean.{key} = ", text)
+
+
 if __name__ == "__main__":
     unittest.main()
