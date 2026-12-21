@@ -168,6 +168,11 @@ body:has(dialog[open]) { overflow: hidden; }
 [data-drop].over { outline: 2px dashed var(--focus); outline-offset: 2px; }
 .tier-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.2; }
 
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem; margin: 1rem 0; }
+.stat { background: var(--surface); border-radius: .6rem; padding: .9rem 1rem; }
+.stat-label { margin: 0; font-size: .95rem; }
+.stat-value { margin: .25rem 0 0; font-size: 2rem; font-weight: 700; }
+.stat-bar { display: block; width: 100%; height: .6rem; margin-top: .6rem; accent-color: var(--shell); }
 .sync-form { display: grid; gap: .6rem; max-width: 26rem; margin-bottom: .75rem; }
 .sync-form input { font: inherit; padding: .4rem .5rem; }
 .actions [hidden] { display: none !important; }
