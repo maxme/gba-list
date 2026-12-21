@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="tiers.page">Tier list – Les jeux Game Boy Advance</title>
+  <title data-i18n="tiers.page">Mon classement – Les jeux Game Boy Advance</title>
   <meta name="description" data-i18n-attr="content:tiers.description" content="Classer les jeux Game Boy Advance possédés en niveaux, de S à D.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://raw.githubusercontent.com https://images.igdb.com; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
@@ -13,25 +13,31 @@
   <script src="tiers.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main" data-i18n="nav.skip">Aller au contenu</a>
   <header class="masthead">
     <div class="wrap">
       <div class="masthead-top">
-        <h1 data-i18n="tiers.title">Tier list</h1>
+        <h1 data-i18n="tiers.title">Mon classement</h1>
         <div class="masthead-actions">
+          <nav class="site-nav" aria-label="Menu principal" data-i18n-attr="aria-label:nav.label">
+            <a href="index.html" data-i18n="nav.catalogue">Catalogue</a>
+            <a href="dashboard.html" data-i18n="nav.dashboard">Ma collection</a>
+            <a href="tiers.html" aria-current="page" data-i18n="nav.tiers">Mon classement</a>
+            <a href="settings.html" data-i18n="nav.settings">Réglages</a>
+          </nav>
           <label class="language"><span class="visually-hidden" data-i18n="lang.label">Langue de l’interface</span>
             <select data-language-switch></select></label>
-          <a class="button settings-link" href="index.html" data-i18n="nav.back">Retour à la liste</a>
         </div>
       </div>
       <p id="source" class="source" role="status" data-i18n="source.loading">Chargement des jeux…</p>
     </div>
   </header>
 
-  <main class="wrap">
+  <main id="main" class="wrap">
     <p class="help" data-i18n="tiers.help">Rangez les jeux que vous possédez en niveaux, de S (le meilleur) à D. Les niveaux sont enregistrés dans ce navigateur seulement.</p>
     <p id="tiers-count" class="progress" role="status"></p>
 
-    <section class="tier-board" aria-label="Niveaux">
+    <section class="tier-board" aria-label="Niveaux" data-i18n-attr="aria-label:tiers.boardLabel">
       <div class="tier-row" data-tier="S" data-drop="S"><h2 class="tier-label">S</h2><ul id="tier-S" class="tier-items"></ul></div>
       <div class="tier-row" data-tier="A" data-drop="A"><h2 class="tier-label">A</h2><ul id="tier-A" class="tier-items"></ul></div>
       <div class="tier-row" data-tier="B" data-drop="B"><h2 class="tier-label">B</h2><ul id="tier-B" class="tier-items"></ul></div>

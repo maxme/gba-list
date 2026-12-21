@@ -491,8 +491,19 @@ function followAddress() {
   dialog.scrollTop = 0;
 }
 
+// A sheet opened from the ranking page goes back there when it is closed.
+const RETURN_KEY = "gba-return";
+let returnTo = "";
+try {
+  returnTo = location.hash ? sessionStorage.getItem(RETURN_KEY) || "" : "";
+  sessionStorage.removeItem(RETURN_KEY);
+} catch { returnTo = ""; }
+if (returnTo !== "tiers.html") returnTo = "";
+
 dialog.addEventListener("close", () => {
   document.title = t("site.title");
+  if (returnTo && !openedHere) { location.href = returnTo; return; }
+  returnTo = "";
   if (location.hash) {
     if (openedHere) history.back();
     else history.replaceState(null, "", location.pathname + location.search);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="dashboard.page">Tableau de bord – Les jeux Game Boy Advance</title>
+  <title data-i18n="dashboard.page">Ma collection – Les jeux Game Boy Advance</title>
   <meta name="description" data-i18n-attr="content:dashboard.description" content="Votre collection de jeux Game Boy Advance en un coup d’œil : part possédée et jeux terminés.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
@@ -13,24 +13,30 @@
   <script src="dashboard.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main" data-i18n="nav.skip">Aller au contenu</a>
   <header class="masthead">
     <div class="wrap">
       <div class="masthead-top">
-        <h1 data-i18n="dashboard.title">Tableau de bord</h1>
+        <h1 data-i18n="dashboard.title">Ma collection</h1>
         <div class="masthead-actions">
+          <nav class="site-nav" aria-label="Menu principal" data-i18n-attr="aria-label:nav.label">
+            <a href="index.html" data-i18n="nav.catalogue">Catalogue</a>
+            <a href="dashboard.html" aria-current="page" data-i18n="nav.dashboard">Ma collection</a>
+            <a href="tiers.html" data-i18n="nav.tiers">Mon classement</a>
+            <a href="settings.html" data-i18n="nav.settings">Réglages</a>
+          </nav>
           <label class="language"><span class="visually-hidden" data-i18n="lang.label">Langue de l’interface</span>
             <select data-language-switch></select></label>
-          <a class="button settings-link" href="index.html" data-i18n="nav.back">Retour à la liste</a>
         </div>
       </div>
       <p id="source" class="source" role="status" data-i18n="source.loading">Chargement des jeux…</p>
     </div>
   </header>
 
-  <main class="wrap">
+  <main id="main" class="wrap">
     <p class="help" data-i18n="dashboard.help">Calculé à partir des marques et de la progression enregistrées dans ce navigateur seulement.</p>
 
-    <section class="stats" aria-label="Chiffres de la collection">
+    <section class="stats" aria-label="Chiffres de la collection" data-i18n-attr="aria-label:dashboard.statsLabel">
       <article class="stat">
         <h2 class="stat-label" data-i18n="dashboard.owned">Jeux possédés</h2>
         <p id="owned-count" class="stat-value">–</p>
