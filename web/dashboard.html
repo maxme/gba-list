@@ -38,73 +38,81 @@
   <main id="main" class="wrap">
     <p class="help" data-i18n="dashboard.help">Calculé à partir des marques enregistrées dans ce navigateur seulement.</p>
 
-    <section class="stats" aria-label="Chiffres de la collection" data-i18n-attr="aria-label:dashboard.statsLabel">
-      <article class="stat">
-        <h2 class="stat-label" data-i18n="dashboard.owned">Jeux possédés</h2>
-        <p id="owned-count" class="stat-value">–</p>
-      </article>
-      <article class="stat">
-        <h2 class="stat-label" data-i18n="dashboard.wanted">Envies</h2>
-        <p id="wanted-count" class="stat-value">–</p>
-        <p class="help" data-i18n="dashboard.wantedHelp">Jeux marqués « Envie », à trouver</p>
-      </article>
-      <article class="stat">
-        <h2 class="stat-label" data-i18n="dashboard.ranked">Classés</h2>
-        <p id="ranked-count" class="stat-value">–</p>
-      </article>
+    <section class="group" aria-labelledby="group-collection">
+      <h2 id="group-collection" class="group-title" data-i18n="dashboard.groupCollection">Ma collection</h2>
+
+      <section class="stats" aria-label="Chiffres de la collection" data-i18n-attr="aria-label:dashboard.statsLabel">
+        <article class="stat">
+          <h3 class="stat-label" data-i18n="dashboard.owned">Jeux possédés</h3>
+          <p id="owned-count" class="stat-value">–</p>
+        </article>
+        <article class="stat">
+          <h3 class="stat-label" data-i18n="dashboard.wanted">Envies</h3>
+          <p id="wanted-count" class="stat-value">–</p>
+          <p class="help" data-i18n="dashboard.wantedHelp">Jeux marqués « Envie », à trouver</p>
+        </article>
+        <article class="stat">
+          <h3 class="stat-label" data-i18n="dashboard.ranked">Classés</h3>
+          <p id="ranked-count" class="stat-value">–</p>
+        </article>
+      </section>
+
+      <section id="start" class="panel start" aria-labelledby="start-heading" hidden>
+        <h3 id="start-heading" data-i18n="dashboard.start">Pour commencer</h3>
+        <ol class="steps">
+          <li data-i18n="dashboard.step1">Ouvrez un jeu dans le catalogue.</li>
+          <li data-i18n="dashboard.step2">Marquez-le « Possédé » ou « Envie ».</li>
+          <li data-i18n="dashboard.step3">Rangez vos jeux possédés de S à D dans « Mon classement ».</li>
+          <li data-i18n="dashboard.step4">Pour retrouver votre collection sur un autre appareil, connectez-vous dans « Réglages ».</li>
+        </ol>
+        <p class="actions"><a class="button link-button" href="index.html" data-i18n="dashboard.browse">Parcourir le catalogue</a></p>
+      </section>
+
+      <section id="owned-shelf" class="shelf" aria-labelledby="owned-heading" hidden>
+        <div class="shelf-head">
+          <h3 id="owned-heading"><span data-i18n="dashboard.ownedList">Mes jeux</span> <span id="owned-total" class="shelf-count"></span></h3>
+          <a href="index.html?mark=owned" data-i18n="dashboard.seeAll">Tout voir dans le catalogue</a>
+        </div>
+        <ul id="owned-list" class="shelf-items"></ul>
+        <p id="owned-more" class="help"></p>
+      </section>
+
+      <section id="wanted-shelf" class="shelf" aria-labelledby="wanted-heading" hidden>
+        <div class="shelf-head">
+          <h3 id="wanted-heading"><span data-i18n="dashboard.wantedList">Mes envies</span> <span id="wanted-total" class="shelf-count"></span></h3>
+          <a href="index.html?mark=wanted" data-i18n="dashboard.seeAll">Tout voir dans le catalogue</a>
+        </div>
+        <ul id="wanted-list" class="shelf-items"></ul>
+        <p id="wanted-more" class="help"></p>
+      </section>
+
+      <section id="types" class="panel" aria-labelledby="types-heading" hidden>
+        <h3 id="types-heading" data-i18n="dashboard.byType">Mes jeux par type</h3>
+        <ul id="types-list" class="marks"></ul>
+      </section>
     </section>
 
-    <section id="start" class="panel start" aria-labelledby="start-heading" hidden>
-      <h2 id="start-heading" data-i18n="dashboard.start">Pour commencer</h2>
-      <ol class="steps">
-        <li data-i18n="dashboard.step1">Ouvrez un jeu dans le catalogue.</li>
-        <li data-i18n="dashboard.step2">Marquez-le « Possédé » ou « Envie ».</li>
-        <li data-i18n="dashboard.step3">Rangez vos jeux possédés de S à D dans « Mon classement ».</li>
-        <li data-i18n="dashboard.step4">Pour retrouver votre collection sur un autre appareil, connectez-vous dans « Réglages ».</li>
-      </ol>
-      <p class="actions"><a class="button link-button" href="index.html" data-i18n="dashboard.browse">Parcourir le catalogue</a></p>
-    </section>
+    <section class="group" aria-labelledby="group-explore">
+      <h2 id="group-explore" class="group-title" data-i18n="dashboard.groupExplore">À explorer</h2>
 
-    <section id="owned-shelf" class="shelf" aria-labelledby="owned-heading" hidden>
-      <div class="shelf-head">
-        <h2 id="owned-heading"><span data-i18n="dashboard.ownedList">Mes jeux</span> <span id="owned-total" class="shelf-count"></span></h2>
-        <a href="index.html?mark=owned" data-i18n="dashboard.seeAll">Tout voir dans le catalogue</a>
-      </div>
-      <ul id="owned-list" class="shelf-items"></ul>
-      <p id="owned-more" class="help"></p>
-    </section>
+      <section id="suggestions" class="shelf" aria-labelledby="suggestions-heading" hidden>
+        <div class="shelf-head">
+          <h3 id="suggestions-heading" data-i18n="suggestions.title">Suggestions</h3>
+          <button type="button" id="suggestions-again" data-i18n="suggestions.again" hidden>Autres suggestions</button>
+        </div>
+        <p class="help" data-i18n="suggestions.help">Calculées dans ce navigateur à partir de vos classements et de vos marques. Rien n’est envoyé.</p>
+        <p id="suggestions-empty" class="help" data-i18n="suggestions.empty" hidden>Classez quelques jeux possédés de S à D dans « Mon classement » pour obtenir des suggestions.</p>
+        <ul id="suggestion-list" class="shelf-items"></ul>
+      </section>
 
-    <section id="wanted-shelf" class="shelf" aria-labelledby="wanted-heading" hidden>
-      <div class="shelf-head">
-        <h2 id="wanted-heading"><span data-i18n="dashboard.wantedList">Mes envies</span> <span id="wanted-total" class="shelf-count"></span></h2>
-        <a href="index.html?mark=wanted" data-i18n="dashboard.seeAll">Tout voir dans le catalogue</a>
-      </div>
-      <ul id="wanted-list" class="shelf-items"></ul>
-      <p id="wanted-more" class="help"></p>
-    </section>
-
-    <section id="types" class="panel" aria-labelledby="types-heading" hidden>
-      <h2 id="types-heading" data-i18n="dashboard.byType">Mes jeux par type</h2>
-      <ul id="types-list" class="marks"></ul>
-    </section>
-
-    <section id="discover" class="shelf" aria-labelledby="discover-heading" hidden>
-      <div class="shelf-head">
-        <h2 id="discover-heading" data-i18n="dashboard.discover">À découvrir</h2>
-        <a href="index.html" data-i18n="dashboard.browse">Parcourir le catalogue</a>
-      </div>
-      <p class="help" data-i18n="dashboard.discoverHelp">Les jeux les mieux notés que vous n’avez pas encore marqués.</p>
-      <ul id="discover-list" class="shelf-items"></ul>
-    </section>
-
-    <section id="suggestions" class="shelf" aria-labelledby="suggestions-heading" hidden>
-      <div class="shelf-head">
-        <h2 id="suggestions-heading" data-i18n="suggestions.title">Suggestions</h2>
-        <button type="button" id="suggestions-again" data-i18n="suggestions.again" hidden>Autres suggestions</button>
-      </div>
-      <p class="help" data-i18n="suggestions.help">Calculées dans ce navigateur à partir de vos classements et de vos marques. Rien n’est envoyé.</p>
-      <p id="suggestions-empty" class="help" data-i18n="suggestions.empty" hidden>Classez quelques jeux possédés de S à D dans « Mon classement » pour obtenir des suggestions.</p>
-      <ul id="suggestion-list" class="shelf-items"></ul>
+      <section id="discover" class="shelf" aria-labelledby="discover-heading" hidden>
+        <div class="shelf-head">
+          <h3 id="discover-heading" data-i18n="dashboard.discover">À découvrir</h3>
+          <a href="index.html" data-i18n="dashboard.browse">Parcourir le catalogue</a>
+        </div>
+        <p class="help" data-i18n="dashboard.discoverHelp">Les jeux les mieux notés que vous n’avez pas encore marqués.</p>
+        <ul id="discover-list" class="shelf-items"></ul>
+      </section>
     </section>
   </main>
 

@@ -43,7 +43,8 @@ function titleOf(game) {
   return I18N.titleLanguage() === "fr" && game.french ? game.french : game.name;
 }
 
-function card({ id, reason, vars }) {
+// The reason the engine gives (reason, vars) is not shown: the card is only the game.
+function card({ id }) {
   const game = catalogue.find((entry) => entry.id === id);
   const li = document.createElement("li");
   li.className = "shelf-item";
@@ -70,10 +71,6 @@ function card({ id, reason, vars }) {
   name.textContent = title;
   link.append(name);
   li.append(link);
-  const why = document.createElement("p");
-  why.className = "help";
-  why.textContent = t(reason, vars);
-  li.append(why);
   return li;
 }
 
