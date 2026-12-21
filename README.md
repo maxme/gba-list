@@ -222,7 +222,7 @@ Les notes viennent de publications tierces et les images appartiennent à leurs
 1. `python3 -m gbalist build`
 2. Dans Google Drive, envoyer le fichier puis l'ouvrir avec Google Sheets.
    Accepter « Autoriser l'accès » pour afficher les images.
-3. Dans la feuille **Essentiel**, remplir « Possédé », « Terminé », « Envie »,
+3. Dans la feuille **Essentiel**, remplir « Possédé », « Envie »,
    « Ma note (/10) », « Cote (€) ».
 
 **Avant de remplacer la feuille par une nouvelle version**, sinon vos saisies

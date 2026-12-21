@@ -20,8 +20,8 @@ class SheetExportTest(unittest.TestCase):
     def test_titles_are_the_sheet_columns(self):
         titles = site_titles()
         self.assertIsNotNone(titles)
-        self.assertEqual(titles, ["ID", HEADERS["owned"], HEADERS["finished"], HEADERS["wishlist"],
-                                  HEADERS["my_rating"]])
+        # "Terminé" is no longer exported: the import keeps the stored value of a column that is missing.
+        self.assertEqual(titles, ["ID", HEADERS["owned"], HEADERS["wishlist"], HEADERS["my_rating"]])
 
     def test_export_is_read_back_by_the_import(self):
         # Rows as settings.js writes them: owned and finished, wanted, rating alone.

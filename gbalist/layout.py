@@ -14,13 +14,13 @@ ESSENTIAL_COLUMNS = (
     [("cover", "Jaquette", 18), ("snapshot", "Écran", 18), ("name", "Nom", 30), ("french_title", "Titre français", 26),
      ("type", "Type", 15), ("year", "Année", 7)] + list(DURATION_COLUMNS)
     + [("average", "Note moyenne (/100)", 10), ("count", "Nb de notes", 7),
-     ("owned", HEADERS["owned"], 9), ("finished", HEADERS["finished"], 9), ("wishlist", HEADERS["wishlist"], 8),
+     ("owned", HEADERS["owned"], 9), ("wishlist", HEADERS["wishlist"], 8),
      ("my_rating", HEADERS["my_rating"], 9), ("value", HEADERS["value"], 9), ("summary", "Résumé", 90)]
     + [(source, source + " /100", 11) for source in config.MAIN_SOURCES]
     + [("other_mean", "Autres (moyenne /100)", 11), ("other_count", "Autres (nombre)", 9), ("id", "ID", 24)]
 )
 E = {key: position for position, (key, _, _) in enumerate(ESSENTIAL_COLUMNS)}
-MINE = ("owned", "finished", "wishlist", "my_rating", "value")
+MINE = ("owned", "wishlist", "my_rating", "value")
 
 
 # (title, key, width, kind)

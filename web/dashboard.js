@@ -1,12 +1,11 @@
 "use strict";
-// The collection dashboard: how much of the catalogue is owned, and how many owned games are finished.
-// It only reads what this browser already holds: the marks (localStorage "gba-marks", see app.js)
-// and the progress ("gba-progress", see app.js). Nothing is stored here.
+// The collection dashboard: how many games are owned, out of the catalogue.
+// It only reads what this browser already holds: the marks (localStorage "gba-marks", see app.js).
+// Nothing is stored here.
 // The games are read from the catalogue only for their ids: config.json, then the sheet or its copy.
 // The texts come from i18n.js (I18N.t), loaded first.
 
 const MARKS = "gba-marks"; // read only
-const PROGRESS = "gba-progress"; // read only
 const { t } = I18N;
 const $ = (selector) => document.querySelector(selector);
 let catalogue = []; // the ids of the games
@@ -64,25 +63,12 @@ function showSource(key, vars = {}) {
 }
 
 // A share in percent, with one decimal: 2 games out of 1,540 is 0.1 %, not 0 %.
-const percent = (part, whole) => (whole ? Math.round((part * 1000) / whole) / 10 : 0);
-
 function render() {
   const marks = loadJSON(MARKS);
-  const progress = loadJSON(PROGRESS);
   const owned = catalogue.filter((id) => Object.hasOwn(marks, id) && marks[id] === "owned");
-  const finished = owned.filter((id) => Object.hasOwn(progress, id) && progress[id]?.finished === true);
-  const total = catalogue.length;
-  const ownedPercent = percent(owned.length, total);
-  const finishedPercent = percent(finished.length, owned.length);
-
-  $("#catalogue-count").textContent = total.toLocaleString(I18N.locale());
+  $("#catalogue-count").textContent = catalogue.length.toLocaleString(I18N.locale());
   $("#owned-count").textContent = owned.length.toLocaleString(I18N.locale());
-  $("#owned-share").textContent = t("dashboard.ownedShare", { pct: ownedPercent, total });
-  $("#owned-bar").value = ownedPercent;
-  $("#finished-count").textContent = finished.length.toLocaleString(I18N.locale());
-  $("#finished-share").textContent = t("dashboard.finishedShare", { pct: finishedPercent, n: owned.length });
-  $("#finished-bar").value = finishedPercent;
-  $("#dashboard-empty").hidden = owned.length > 0 || finished.length > 0;
+  $("#dashboard-empty").hidden = owned.length > 0;
 }
 
 // Another interface language: the texts this script wrote are written again.
