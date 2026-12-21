@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="style.css">
   <script src="i18n.js" defer></script>
   <script src="dashboard.js" defer></script>
+  <script src="recommend.js" defer></script>
+  <script src="suggestions.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="nav.skip">Aller au contenu</a>
@@ -93,6 +95,16 @@
       </div>
       <p class="help" data-i18n="dashboard.discoverHelp">Les jeux les mieux notés que vous n’avez pas encore marqués.</p>
       <ul id="discover-list" class="shelf-items"></ul>
+    </section>
+
+    <section id="suggestions" class="shelf" aria-labelledby="suggestions-heading" hidden>
+      <div class="shelf-head">
+        <h2 id="suggestions-heading" data-i18n="suggestions.title">Suggestions</h2>
+        <button type="button" id="suggestions-again" data-i18n="suggestions.again" hidden>Autres suggestions</button>
+      </div>
+      <p class="help" data-i18n="suggestions.help">Calculées dans ce navigateur à partir de vos classements et de vos marques. Rien n’est envoyé.</p>
+      <p id="suggestions-empty" class="help" data-i18n="suggestions.empty" hidden>Classez quelques jeux possédés de S à D dans « Mon classement » pour obtenir des suggestions.</p>
+      <ul id="suggestion-list" class="shelf-items"></ul>
     </section>
   </main>
 
