@@ -202,3 +202,28 @@ main.wrap { padding-top: 1.25rem; }
   .controls { gap: .4rem .6rem; }
   main.wrap { padding-top: .75rem; }
 }
+
+/* « Ma collection »: getting started, the shelves of games, the games by type. */
+.panel { background: var(--surface); border-radius: .6rem; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+.panel h2, .shelf h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
+.steps { margin: .25rem 0 1rem; padding-left: 1.4rem; display: grid; gap: .35rem; }
+.link-button { display: inline-block; text-decoration: none; }
+.shelf { margin: 1.75rem 0; }
+.shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
+.shelf-count { color: var(--soft); font-size: 1rem; font-weight: 400; }
+.shelf-items { list-style: none; padding: 0; margin: .75rem 0 0; display: grid; gap: 1rem .75rem; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+.shelf-item a { display: flex; flex-direction: column; gap: .35rem; height: 100%; color: inherit; text-decoration: none; }
+.shelf-art { position: relative; display: block; aspect-ratio: 1; background: var(--surface); border-radius: .5rem; overflow: hidden; }
+.shelf-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: .3rem; }
+.shelf-name { font-weight: 700; font-size: .9rem; line-height: 1.25; overflow-wrap: anywhere; }
+.shelf-item .score { align-self: flex-start; font-size: .95rem; min-width: 2rem; }
+.shelf-item a:hover .shelf-name { text-decoration: underline; }
+#types .marks { max-width: 40rem; }
+@media (max-width: 40rem) {
+  .shelf-items { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem .5rem; }
+  .shelf-name { font-size: .8rem; }
+  .stats { grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .stat { padding: .7rem .8rem; }
+  .stat-value { font-size: 1.6rem; }
+  .stat .help { font-size: .8rem; }
+}
