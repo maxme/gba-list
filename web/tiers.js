@@ -118,6 +118,7 @@ function item(game) {
   li.addEventListener("dragend", () => li.classList.remove("dragging"));
   const link = document.createElement("a");
   link.href = "index.html#" + encodeURIComponent(game.id);
+  link.addEventListener("click", () => { try { sessionStorage.setItem("gba-return", "tiers.html"); } catch {} });
   const title = titleOf(game);
   if (boxArt(game)) {
     const art = document.createElement("img");

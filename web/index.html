@@ -13,16 +13,20 @@
   <script src="app.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main" data-i18n="nav.skip">Aller au contenu</a>
   <header class="masthead">
     <div class="wrap">
       <div class="masthead-top">
         <h1 data-i18n="site.title">Les jeux Game Boy Advance</h1>
         <div class="masthead-actions">
+          <nav class="site-nav" aria-label="Menu principal" data-i18n-attr="aria-label:nav.label">
+            <a href="index.html" aria-current="page" data-i18n="nav.catalogue">Catalogue</a>
+            <a href="dashboard.html" data-i18n="nav.dashboard">Ma collection</a>
+            <a href="tiers.html" data-i18n="nav.tiers">Mon classement</a>
+            <a href="settings.html" data-i18n="nav.settings">Réglages</a>
+          </nav>
           <label class="language"><span class="visually-hidden" data-i18n="lang.label">Langue de l’interface</span>
             <select data-language-switch></select></label>
-          <a class="button settings-link" href="tiers.html" data-i18n="nav.tiers">Tier list</a>
-          <a class="button settings-link" href="dashboard.html" data-i18n="nav.dashboard">Tableau de bord</a>
-          <a class="button settings-link" href="settings.html" data-i18n="nav.settings">Réglages</a>
         </div>
       </div>
       <p id="source" class="source" role="status" data-i18n="source.loading">Chargement des jeux…</p>
@@ -37,8 +41,8 @@
       <label><span data-i18n="filter.year">Année</span><select name="year"><option value="" data-i18n="filter.allYears">Toutes</option></select></label>
       <label id="time-filter" hidden><span data-i18n="filter.time">Durée normale</span>
         <select name="time"><option value="" data-i18n="filter.anyTime">Peu importe</option><option value="5" data-i18n="filter.upTo" data-i18n-vars='{"n":5}'>5 h au plus</option><option value="10" data-i18n="filter.upTo" data-i18n-vars='{"n":10}'>10 h au plus</option><option value="20" data-i18n="filter.upTo" data-i18n-vars='{"n":20}'>20 h au plus</option></select></label>
-      <label><span data-i18n="filter.marks">Marques</span>
-        <select name="mark"><option value="" data-i18n="filter.allMarks">Toutes</option><option value="owned" data-i18n="filter.owned">Possédés</option><option value="wanted" data-i18n="filter.wanted">Envies</option><option value="none" data-i18n="filter.unmarked">Non marqués</option></select></label>
+      <label><span data-i18n="filter.marks">Dans ma collection</span>
+        <select name="mark"><option value="" data-i18n="filter.allMarks">Tous</option><option value="owned" data-i18n="filter.owned">Possédés</option><option value="wanted" data-i18n="filter.wanted">Envies</option><option value="none" data-i18n="filter.unmarked">Hors collection</option></select></label>
       <label><span data-i18n="filter.sort">Trier par</span>
         <select name="sort">
           <option value="best" data-i18n="sort.best">Mieux notés</option>
@@ -51,12 +55,12 @@
           <option value="new" data-i18n="sort.new">Plus récents</option>
           <option value="short" hidden data-i18n="sort.short">Plus courts</option>
           <option value="long" hidden data-i18n="sort.long">Plus longs</option>
-          <option value="marks" data-i18n="sort.marks">Mes marques d’abord</option>
+          <option value="marks" data-i18n="sort.marks">Ma collection d’abord</option>
         </select></label>
     </div>
   </form>
 
-  <main class="wrap">
+  <main id="main" class="wrap">
     <div class="summary">
       <p id="count" role="status"></p>
       <p id="progress" class="progress" role="status"></p>
