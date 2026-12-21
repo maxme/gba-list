@@ -44,5 +44,17 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
+class PageScriptsTest(unittest.TestCase):
+    """The classic scripts of a page share one global scope: a name declared twice stops the second script.
+    suggestions.js keeps all its names inside one function, so nothing is declared at the top level."""
+
+    def test_suggestions_declares_nothing_at_top_level(self):
+        import re
+        text = (data.ROOT / "web" / "suggestions.js").read_text(encoding="utf-8")
+        head, _, rest = text.partition("(function () {")
+        self.assertTrue(rest.rstrip().endswith("})();"))
+        self.assertEqual(re.findall(r"^(?:const|let|var|function)\s", head, re.M), [])
+
+
 if __name__ == "__main__":
     unittest.main()
