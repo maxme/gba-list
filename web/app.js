@@ -491,14 +491,14 @@ function followAddress() {
   dialog.scrollTop = 0;
 }
 
-// A sheet opened from the ranking page goes back there when it is closed.
+// A sheet opened from the ranking or the collection page goes back there when it is closed.
 const RETURN_KEY = "gba-return";
 let returnTo = "";
 try {
   returnTo = location.hash ? sessionStorage.getItem(RETURN_KEY) || "" : "";
   sessionStorage.removeItem(RETURN_KEY);
 } catch { returnTo = ""; }
-if (returnTo !== "tiers.html") returnTo = "";
+if (!["tiers.html", "dashboard.html"].includes(returnTo)) returnTo = "";
 
 dialog.addEventListener("close", () => {
   document.title = t("site.title");

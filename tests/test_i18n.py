@@ -47,12 +47,12 @@ class TranslationsTest(unittest.TestCase):
     def test_keys_used_by_the_pages_exist(self):
         known = {base(key) for key in self.messages["en"]}
         used = set()
-        for name in ("index.html", "settings.html", "tiers.html"):
+        for name in ("index.html", "settings.html", "tiers.html", "dashboard.html"):
             page = (WEB / name).read_text(encoding="utf-8")
             used |= set(re.findall(r'data-i18n="([^"]+)"', page))
             for pairs in re.findall(r'data-i18n-attr="([^"]+)"', page):
                 used |= {pair.split(":")[1].strip() for pair in pairs.split(";")}
-        for name in ("app.js", "settings.js", "tiers.js"):
+        for name in ("app.js", "settings.js", "tiers.js", "dashboard.js"):
             used |= set(re.findall(r'\bt\("([^"]+)"(?! \+)', (WEB / name).read_text(encoding="utf-8")))
         self.assertTrue(used)
         self.assertFalse(used - known)
