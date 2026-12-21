@@ -6,7 +6,7 @@
   <title data-i18n="dashboard.page">Ma collection – GBA DB</title>
   <meta name="description" data-i18n-attr="content:dashboard.description" content="Votre collection de jeux Game Boy Advance en un coup d’œil : part possédée et jeux terminés.">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://raw.githubusercontent.com https://images.igdb.com; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%233b3486'/%3E%3Crect x='3' y='4' width='10' height='7' fill='%23bfe8c4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script src="i18n.js" defer></script>
@@ -50,12 +50,60 @@
         <progress id="finished-bar" class="stat-bar" max="100" value="0"></progress>
       </article>
       <article class="stat">
-        <h2 class="stat-label" data-i18n="dashboard.catalogue">Jeux dans le catalogue</h2>
-        <p id="catalogue-count" class="stat-value">–</p>
+        <h2 class="stat-label" data-i18n="dashboard.wanted">Envies</h2>
+        <p id="wanted-count" class="stat-value">–</p>
+        <p class="help" data-i18n="dashboard.wantedHelp">Jeux marqués « Envie », à trouver</p>
+      </article>
+      <article class="stat">
+        <h2 class="stat-label" data-i18n="dashboard.ranked">Classés</h2>
+        <p id="ranked-count" class="stat-value">–</p>
+        <p id="ranked-share" class="help"></p>
+        <progress id="ranked-bar" class="stat-bar" max="100" value="0"></progress>
       </article>
     </section>
 
-    <p id="dashboard-empty" class="help" hidden data-i18n="dashboard.none">Aucune marque ni progression pour l’instant. Marquez des jeux dans la liste pour remplir cette page.</p>
+    <section id="start" class="panel start" aria-labelledby="start-heading" hidden>
+      <h2 id="start-heading" data-i18n="dashboard.start">Pour commencer</h2>
+      <ol class="steps">
+        <li data-i18n="dashboard.step1">Ouvrez un jeu dans le catalogue.</li>
+        <li data-i18n="dashboard.step2">Marquez-le « Possédé » ou « Envie », puis « Terminé » quand vous l’avez fini.</li>
+        <li data-i18n="dashboard.step3">Rangez vos jeux possédés de S à D dans « Mon classement ».</li>
+        <li data-i18n="dashboard.step4">Pour retrouver votre collection sur un autre appareil, connectez-vous dans « Réglages ».</li>
+      </ol>
+      <p class="actions"><a class="button link-button" href="index.html" data-i18n="dashboard.browse">Parcourir le catalogue</a></p>
+    </section>
+
+    <section id="owned-shelf" class="shelf" aria-labelledby="owned-heading" hidden>
+      <div class="shelf-head">
+        <h2 id="owned-heading"><span data-i18n="dashboard.ownedList">Mes jeux</span> <span id="owned-total" class="shelf-count"></span></h2>
+        <a href="index.html?mark=owned" data-i18n="dashboard.seeAll">Tout voir dans le catalogue</a>
+      </div>
+      <ul id="owned-list" class="shelf-items"></ul>
+      <p id="owned-more" class="help"></p>
+    </section>
+
+    <section id="wanted-shelf" class="shelf" aria-labelledby="wanted-heading" hidden>
+      <div class="shelf-head">
+        <h2 id="wanted-heading"><span data-i18n="dashboard.wantedList">Mes envies</span> <span id="wanted-total" class="shelf-count"></span></h2>
+        <a href="index.html?mark=wanted" data-i18n="dashboard.seeAll">Tout voir dans le catalogue</a>
+      </div>
+      <ul id="wanted-list" class="shelf-items"></ul>
+      <p id="wanted-more" class="help"></p>
+    </section>
+
+    <section id="types" class="panel" aria-labelledby="types-heading" hidden>
+      <h2 id="types-heading" data-i18n="dashboard.byType">Mes jeux par type</h2>
+      <ul id="types-list" class="marks"></ul>
+    </section>
+
+    <section id="discover" class="shelf" aria-labelledby="discover-heading" hidden>
+      <div class="shelf-head">
+        <h2 id="discover-heading" data-i18n="dashboard.discover">À découvrir</h2>
+        <a href="index.html" data-i18n="dashboard.browse">Parcourir le catalogue</a>
+      </div>
+      <p class="help" data-i18n="dashboard.discoverHelp">Les jeux les mieux notés que vous n’avez pas encore marqués.</p>
+      <ul id="discover-list" class="shelf-items"></ul>
+    </section>
   </main>
 
   <footer class="wrap">
