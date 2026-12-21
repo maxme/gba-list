@@ -1,6 +1,6 @@
 "use strict";
 // The settings of this browser: the language of the titles, the region of the covers, and the
-// marks and personal progress (finished, rating) saved for each game. Both can be exported as a
+// marks and personal progress (rating, dates, note) saved for each game. Both can be exported as a
 // JSON file (a backup) or as a CSV file with the columns of the sheet. The language of the
 // interface is chosen at the top of the page (i18n.js, loaded first).
 
@@ -126,7 +126,7 @@ $("#export").addEventListener("click", () => {
 
 // The columns of the sheet, in French as they are titled there: "python3 -m gbalist import-collection"
 // reads this file. A game with no mark or rating gets an empty cell, which clears that value in the sheet.
-const SHEET_TITLES = ["ID", "Possédé", "Terminé", "Envie", "Ma note (/10)"];
+const SHEET_TITLES = ["ID", "Possédé", "Envie", "Ma note (/10)"];
 
 function csvCell(value) {
   const text = String(value);
@@ -143,7 +143,6 @@ $("#export-sheet").addEventListener("click", () => {
     lines.push([
       id,
       mark === "owned" ? "Oui" : "",
-      entry.finished ? "Oui" : "",
       mark === "wanted" ? "Oui" : "",
       entry.rating === undefined ? "" : String(entry.rating),
     ]);

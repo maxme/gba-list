@@ -144,7 +144,7 @@ def write_essential(book, styles, games, tracking):
     last = len(games)
     sheet.freeze_panes(1, E["name"] + 1)
     sheet.autofilter(0, 0, last, len(ESSENTIAL_COLUMNS) - 1)
-    for key in ("owned", "finished", "wishlist"):
+    for key in ("owned", "wishlist"):
         sheet.data_validation(1, E[key], last, E[key], {
             "validate": "list", "source": ["Oui", "Non"],
             "error_title": HEADERS[key], "error_message": "Choisissez Oui ou Non, ou laissez la case vide."})

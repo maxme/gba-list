@@ -1,13 +1,12 @@
 "use strict";
-// « Ma collection »: how much of the catalogue is owned, finished, wanted and ranked, then the games
-// themselves (owned, wanted), the owned games by type, and well-rated games not marked yet.
-// It only reads what this browser already holds: the marks (localStorage "gba-marks", see app.js),
-// the progress ("gba-progress", see app.js) and the tiers ("gba-tiers", see tiers.js). Nothing is stored here.
+// « Ma collection »: how many games are owned, wanted and ranked, then the games themselves (owned, wanted),
+// the owned games by type, and well-rated games not marked yet.
+// It only reads what this browser already holds: the marks (localStorage "gba-marks", see app.js) and the
+// tiers ("gba-tiers", see tiers.js). Nothing is stored here.
 // The games are read as on the list (config.json, data/extra.json, then the sheet or its copy).
 // The texts come from i18n.js (I18N.t), loaded first.
 
 const MARKS = "gba-marks"; // read only
-const PROGRESS = "gba-progress"; // read only
 const TIERS_KEY = "gba-tiers"; // read only
 const COVER = "gba-cover"; // read only: the region of the covers (see settings.html)
 const COVER_NAMES = ["jp", "us", "eu"];
@@ -106,12 +105,10 @@ function showSource(key, vars = {}) {
   $("#source").textContent = t(key, vars);
 }
 
-// A share in percent, with one decimal: 2 games out of 1,540 is 0.1 %, not 0 %.
-const percent = (part, whole) => (whole ? Math.round((part * 1000) / whole) / 10 : 0);
 const grade = (mark) => (mark === null ? "unrated" : mark >= 75 ? "good" : mark >= 60 ? "fair" : "poor");
 
 // One game on a shelf: its cover and title open its sheet in the list, which comes back here.
-function item(game, finished) {
+function item(game) {
   const li = document.createElement("li");
   li.className = "shelf-item";
   const link = document.createElement("a");
@@ -127,12 +124,6 @@ function item(game, finished) {
     img.decoding = "async";
     img.addEventListener("error", () => img.remove());
     art.append(img);
-  }
-  if (finished) {
-    const badge = document.createElement("span");
-    badge.className = "mark owned";
-    badge.textContent = "✓ " + t("mark.finished");
-    art.append(badge);
   }
   link.append(art);
   const title = titleOf(game);
@@ -151,10 +142,10 @@ function item(game, finished) {
   return li;
 }
 
-function fillShelf(name, list, finished = new Set()) {
+function fillShelf(name, list) {
   $(`#${name}-shelf`).hidden = list.length === 0;
   $(`#${name}-total`).textContent = list.length ? `(${list.length.toLocaleString(I18N.locale())})` : "";
-  $(`#${name}-list`).replaceChildren(...list.slice(0, SHELF).map((game) => item(game, finished.has(game.id))));
+  $(`#${name}-list`).replaceChildren(...list.slice(0, SHELF).map((game) => item(game)));
   const rest = list.length - SHELF;
   $(`#${name}-more`).textContent = rest > 0 ? t("dashboard.more", { n: rest }) : "";
 }
@@ -188,33 +179,20 @@ function fillTypes(owned) {
 
 function render() {
   const marks = loadJSON(MARKS);
-  const progress = loadJSON(PROGRESS);
   const tiers = loadJSON(TIERS_KEY);
   const markOf = (game) => (Object.hasOwn(marks, game.id) ? marks[game.id] : "");
   const owned = games.filter((game) => markOf(game) === "owned").sort(byTitle);
   const wanted = games.filter((game) => markOf(game) === "wanted").sort(byTitle);
-  const finished = new Set(owned.filter((game) => progress[game.id]?.finished === true).map((game) => game.id));
   const ranked = owned.filter((game) => Object.hasOwn(tiers, game.id)).length;
   const total = games.length;
-  const ownedPercent = percent(owned.length, total);
-  const finishedPercent = percent(finished.size, owned.length);
-  const rankedPercent = percent(ranked, owned.length);
   const count = (n) => n.toLocaleString(I18N.locale());
 
   $("#owned-count").textContent = count(owned.length);
-  $("#owned-share").textContent = t("dashboard.ownedShare", { pct: ownedPercent, total });
-  $("#owned-bar").value = ownedPercent;
-  $("#finished-count").textContent = count(finished.size);
-  $("#finished-share").textContent = t("dashboard.finishedShare", { pct: finishedPercent, n: owned.length });
-  $("#finished-bar").value = finishedPercent;
+  $("#owned-count").textContent = count(owned.length);
   $("#wanted-count").textContent = count(wanted.length);
   $("#ranked-count").textContent = count(ranked);
-  $("#ranked-share").textContent = t("dashboard.rankedShare", { n: owned.length });
-  $("#ranked-bar").value = rankedPercent;
 
-  // Owned games come first, the finished ones first among them.
-  const shelf = [...owned].sort((a, b) => finished.has(b.id) - finished.has(a.id) || byTitle(a, b));
-  fillShelf("owned", shelf, finished);
+  fillShelf("owned", owned);
   fillShelf("wanted", wanted);
   fillTypes(owned);
   $("#start").hidden = owned.length + wanted.length > 0;
@@ -225,7 +203,7 @@ function render() {
     .sort((a, b) => b.average - a.average || b.count - a.count || byTitle(a, b))
     .slice(0, DISCOVER);
   $("#discover").hidden = discover.length === 0;
-  $("#discover-list").replaceChildren(...discover.map((game) => item(game, false)));
+  $("#discover-list").replaceChildren(...discover.map((game) => item(game)));
 }
 
 // Another interface language: the texts this script wrote are written again.

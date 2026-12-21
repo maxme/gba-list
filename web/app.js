@@ -13,7 +13,7 @@ const COVER = "gba-cover"; // this browser only: "jp", "us" or "eu" (see setting
 const COVER_NAMES = ["jp", "us", "eu"];
 let coverMode = loadCover();
 const MARKS = "gba-marks"; // this browser only: { game id: "owned" | "wanted" }
-const PROGRESS = "gba-progress"; // this browser only: { game id: { finished, rating, acquired, ended, note } }, see loadProgress
+const PROGRESS = "gba-progress"; // this browser only: { game id: { rating, acquired, note, and older finished/ended values } }, see loadProgress
 // The language of the titles: "en", "fr" or "ja", chosen in settings.html, else as I18N.titleLanguage says.
 const TITLE_LANGUAGES = ["en", "fr", "ja"];
 const MARK_NAMES = ["owned", "wanted"];
@@ -113,9 +113,10 @@ function toggleMark(id, mark) {
 
 const markOf = (game) => (Object.hasOwn(marks, game.id) ? marks[game.id] : "");
 
-// This browser only, kept apart from the marks: { game id: { finished: true, rating: 0 to 10,
-// acquired: "YYYY-MM-DD", ended: "YYYY-MM-DD", note: "text" } }. The first two match the sheet's
-// "Terminé" and "Ma note (/10)", exported with the settings; the others stay in the JSON backup.
+// This browser only, kept apart from the marks: { game id: { rating: 0 to 10, acquired: "YYYY-MM-DD",
+// note: "text" } }. The rating matches the sheet's "Ma note (/10)", exported with the settings; the
+// others stay in the JSON backup. Entries saved before the "finished" flag was retired keep their
+// old "finished" and "ended" values: they are kept as they are, and never shown or changed here.
 const NOTE_MAX = 2000; // as in settings.js
 const isDate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
   && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
@@ -131,13 +132,11 @@ function saveProgress() {
   try { localStorage.setItem(PROGRESS, JSON.stringify(progress)); } catch { /* storage refused */ }
 }
 
-// Changes the finished flag, the rating, the dates or the note of a game; an entry with nothing left is removed.
+// Changes the rating, the date or the note of a game; an entry with nothing left is removed.
 function setProgress(id, change) {
   const entry = { ...progress[id], ...change };
-  if (!entry.finished) delete entry.finished;
   if (!Number.isInteger(entry.rating)) delete entry.rating;
   if (!isDate(entry.acquired)) delete entry.acquired;
-  if (!isDate(entry.ended)) delete entry.ended;
   if (typeof entry.note !== "string" || !entry.note.trim()) delete entry.note;
   else entry.note = entry.note.slice(0, NOTE_MAX);
   if (Object.keys(entry).length) progress[id] = entry;
@@ -145,7 +144,6 @@ function setProgress(id, change) {
   saveProgress();
 }
 
-const finishedOf = (game) => progress[game.id]?.finished === true;
 const ratingOf = (game) => {
   const rating = progress[game.id]?.rating;
   return Number.isInteger(rating) && rating >= 0 && rating <= 10 ? rating : "";
@@ -352,14 +350,6 @@ function describe(game) {
     });
     marking.append(button);
   }
-  const finished = element("button", "button mark-toggle finished", t("mark.finished"));
-  finished.type = "button";
-  finished.setAttribute("aria-pressed", String(finishedOf(game)));
-  finished.addEventListener("click", () => {
-    setProgress(game.id, { finished: !finishedOf(game) });
-    describe(game);
-  });
-  marking.append(finished);
   const rating = element("label", "rating", t("game.myRating") + " ");
   const select = document.createElement("select");
   select.append(new Option(t("game.noRating"), ""));
@@ -371,17 +361,15 @@ function describe(game) {
   rating.append(select);
   marking.append(rating);
 
-  // The dates and the personal note, saved as they are typed.
+  // The acquisition date and the personal note, saved as they are typed.
   const personal = element("div", "personal");
-  for (const [key, label] of [["acquired", t("game.acquired")], ["ended", t("game.ended")]]) {
-    const field = element("label", "field", label + " ");
-    const input = document.createElement("input");
-    input.type = "date";
-    input.value = dateOf(game, key);
-    input.addEventListener("input", () => setProgress(game.id, { [key]: input.value }));
-    field.append(input);
-    personal.append(field);
-  }
+  const field = element("label", "field", t("game.acquired") + " ");
+  const input = document.createElement("input");
+  input.type = "date";
+  input.value = dateOf(game, "acquired");
+  input.addEventListener("input", () => setProgress(game.id, { acquired: input.value }));
+  field.append(input);
+  personal.append(field);
   const noteField = element("label", "note", t("game.note"));
   const area = document.createElement("textarea");
   area.maxLength = NOTE_MAX;
