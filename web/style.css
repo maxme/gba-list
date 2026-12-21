@@ -205,10 +205,15 @@ main.wrap { padding-top: 1.25rem; }
 
 /* « Ma collection »: getting started, the shelves of games, the games by type. */
 .panel { background: var(--surface); border-radius: .6rem; padding: 1rem 1.25rem; margin: 1.25rem 0; }
-.panel h2, .shelf h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
+.panel h3, .shelf h3 { font-size: 1.1rem; margin: 0 0 .5rem; }
+/* Two groups on « Ma collection »: what I own, then what to explore. */
+.group { margin-top: 1.75rem; }
+.group-title { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); margin: 0 0 .25rem; padding-bottom: .4rem; border-bottom: 1px solid var(--line); }
+.group > .stats { margin-top: .75rem; }
+.group + .group { margin-top: 2.5rem; }
 .steps { margin: .25rem 0 1rem; padding-left: 1.4rem; display: grid; gap: .35rem; }
 .link-button { display: inline-block; text-decoration: none; }
-.shelf { margin: 1.75rem 0; }
+.shelf { margin: 1.25rem 0; }
 .shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
 .shelf-count { color: var(--soft); font-size: 1rem; font-weight: 400; }
 .shelf-items { list-style: none; padding: 0; margin: .75rem 0 0; display: grid; gap: 1rem .75rem; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
