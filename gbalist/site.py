@@ -13,7 +13,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from . import config, data
+from . import config, data, recommend
 from .collection import HEADERS, OTHER_TITLES
 from .data import DataError
 from .layout import ESSENTIAL_COLUMNS, MINE
@@ -162,6 +162,7 @@ def build(games, destination, link="", today=None, titles=None, regions=None, su
                                        "games": extras(games, titles, regions, load_summaries() if summaries is None else summaries)},
                                       ensure_ascii=False, separators=(",", ":")),
         "config.json": json.dumps({"csv": link}) + "\n",
+        "data/recommend.json": recommend.dump(games),
         ".nojekyll": "",  # GitHub Pages: serve the files as they are
     }
     copied = sorted(path.relative_to(WEB).as_posix() for path in WEB.rglob("*") if path.is_file())
