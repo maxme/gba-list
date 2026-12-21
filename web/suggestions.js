@@ -1,4 +1,6 @@
 "use strict";
+// Its own scope: the classic scripts of the page share one global scope (dashboard.js declares the same names).
+(function () {
 // « Suggestions » on « Ma collection »: ten games to look at, mixed from three recommenders (recommend.js).
 // It reads the tiers ("gba-tiers") and the marks ("gba-marks") saved in this browser, and data/recommend.json,
 // which the site build writes from data/games.json. Nothing is stored or sent.
@@ -115,3 +117,4 @@ async function start() {
 }
 
 start();
+})();

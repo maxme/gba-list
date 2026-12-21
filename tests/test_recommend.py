@@ -44,5 +44,22 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
+class PageScriptsTest(unittest.TestCase):
+    """The classic scripts of a page share one global scope: a name declared twice stops the second script."""
+
+    def top_level_names(self, path):
+        import re
+        text = (data.ROOT / "web" / path).read_text(encoding="utf-8")
+        return set(re.findall(r"^(?:const|let|var|function|async function)\s+(\w+)", text, re.M))
+
+    def test_suggestions_does_not_redeclare_dashboard_names(self):
+        shared = self.top_level_names("dashboard.js") & self.top_level_names("suggestions.js")
+        self.assertEqual(shared, set())
+
+    def test_suggestions_has_its_own_scope(self):
+        text = (data.ROOT / "web" / "suggestions.js").read_text(encoding="utf-8")
+        self.assertIn("(function () {", text)
+
+
 if __name__ == "__main__":
     unittest.main()
