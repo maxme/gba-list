@@ -45,20 +45,15 @@ class EngineTest(unittest.TestCase):
 
 
 class PageScriptsTest(unittest.TestCase):
-    """The classic scripts of a page share one global scope: a name declared twice stops the second script."""
+    """The classic scripts of a page share one global scope: a name declared twice stops the second script.
+    suggestions.js keeps all its names inside one function, so nothing is declared at the top level."""
 
-    def top_level_names(self, path):
+    def test_suggestions_declares_nothing_at_top_level(self):
         import re
-        text = (data.ROOT / "web" / path).read_text(encoding="utf-8")
-        return set(re.findall(r"^(?:const|let|var|function|async function)\s+(\w+)", text, re.M))
-
-    def test_suggestions_does_not_redeclare_dashboard_names(self):
-        shared = self.top_level_names("dashboard.js") & self.top_level_names("suggestions.js")
-        self.assertEqual(shared, set())
-
-    def test_suggestions_has_its_own_scope(self):
         text = (data.ROOT / "web" / "suggestions.js").read_text(encoding="utf-8")
-        self.assertIn("(function () {", text)
+        head, _, rest = text.partition("(function () {")
+        self.assertTrue(rest.rstrip().endswith("})();"))
+        self.assertEqual(re.findall(r"^(?:const|let|var|function)\s", head, re.M), [])
 
 
 if __name__ == "__main__":
