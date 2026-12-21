@@ -75,6 +75,9 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: #8f84f0;
 .marking { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 0; }
 .mark-toggle[aria-pressed="true"] { background: var(--focus); }
 .rating { display: inline-flex; align-items: center; gap: .4rem; }
+.personal { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin: .75rem 0 0; }
+.personal .note { display: grid; gap: .3rem; flex-basis: 100%; }
+.personal textarea { width: 100%; min-height: 4rem; font: inherit; }
 .good { background: var(--good); }
 .fair { background: var(--fair); }
 .poor { background: var(--poor); }
