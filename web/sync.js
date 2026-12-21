@@ -27,6 +27,11 @@
     constructor(reason) { super(reason); this.reason = reason; }
   }
 
+  // The same limits as web/app.js: dates as YYYY-MM-DD, notes as text of at most 2000 characters.
+  const NOTE_MAX = 2000;
+  const isDate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+
   // One value of a section, cleaned, or null when the value is not one the site knows.
   function cleanValue(section, value) {
     if (section === "marks") return value === "owned" || value === "wanted" ? value : null;
@@ -35,6 +40,9 @@
     const clean = {};
     if (value.finished === true) clean.finished = true;
     if (Number.isInteger(value.rating) && value.rating >= 0 && value.rating <= 10) clean.rating = value.rating;
+    if (isDate(value.acquired)) clean.acquired = value.acquired;
+    if (isDate(value.ended)) clean.ended = value.ended;
+    if (typeof value.note === "string" && value.note.trim()) clean.note = value.note.slice(0, NOTE_MAX);
     return Object.keys(clean).length ? clean : null;
   }
 
