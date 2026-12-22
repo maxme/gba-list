@@ -186,13 +186,13 @@
       });
   }
 
-  // The suggestions. Candidates: the games not marked as owned and not placed in a tier.
+  // The suggestions. Candidates: the games without a mark (owned or wanted) and not placed in a tier.
   function suggest(catalogue, tiers, marks, options = {}) {
     const seed = options.seed || 0;
     const size = options.size || SIZE;
     const rated = catalogue.filter((game) => has(tiers, game.id) && has(TIER_WEIGHT, tiers[game.id]));
     if (!rated.length) return { empty: true, items: [] };
-    const pool = catalogue.filter((game) => !has(tiers, game.id) && marks[game.id] !== "owned");
+    const pool = catalogue.filter((game) => !has(tiers, game.id) && !has(marks, game.id));
     const lists = [
       byMetadata(pool, catalogue, tiers),
       byWeightedProfile(pool, catalogue, tiers),

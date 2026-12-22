@@ -36,7 +36,7 @@
   </header>
 
   <main id="main" class="wrap">
-    <p class="help" data-i18n="dashboard.help">Calculé à partir des marques enregistrées dans ce navigateur seulement.</p>
+    <p class="help" data-i18n="dashboard.help">Calculé à partir de vos marques et de votre classement.</p>
 
     <section class="group" aria-labelledby="group-collection">
       <h2 id="group-collection" class="group-title" data-i18n="dashboard.groupCollection">Ma collection</h2>
@@ -98,19 +98,19 @@
       <section id="suggestions" class="shelf" aria-labelledby="suggestions-heading" hidden>
         <div class="shelf-head">
           <h3 id="suggestions-heading" data-i18n="suggestions.title">Suggestions</h3>
-          <button type="button" id="suggestions-again" data-i18n="suggestions.again" hidden>Autres suggestions</button>
+          <button type="button" id="suggestions-again" class="button quiet" data-i18n="suggestions.again" hidden>Autres suggestions</button>
         </div>
-        <p class="help" data-i18n="suggestions.help">Calculées dans ce navigateur à partir de vos classements et de vos marques. Rien n’est envoyé.</p>
+        <p class="help" data-i18n="suggestions.help">Des jeux proches de ceux que vous avez le mieux classés. Calculées dans ce navigateur.</p>
         <p id="suggestions-empty" class="help" data-i18n="suggestions.empty" hidden>Classez quelques jeux possédés de S à D dans « Mon classement » pour obtenir des suggestions.</p>
         <ul id="suggestion-list" class="shelf-items"></ul>
       </section>
 
       <section id="discover" class="shelf" aria-labelledby="discover-heading" hidden>
         <div class="shelf-head">
-          <h3 id="discover-heading" data-i18n="dashboard.discover">À découvrir</h3>
+          <h3 id="discover-heading" data-i18n="dashboard.discover">Suggestions</h3>
           <a href="index.html" data-i18n="dashboard.browse">Parcourir le catalogue</a>
         </div>
-        <p class="help" data-i18n="dashboard.discoverHelp">Les jeux les mieux notés que vous n’avez pas encore marqués.</p>
+        <p class="help" data-i18n="dashboard.discoverHelp">Les jeux les mieux notés que vous n’avez pas encore marqués. Classez quelques jeux dans « Mon classement » pour obtenir des suggestions personnelles.</p>
         <ul id="discover-list" class="shelf-items"></ul>
       </section>
     </section>
