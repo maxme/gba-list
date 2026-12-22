@@ -75,13 +75,18 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: #8f84f0;
 .mark { position: absolute; top: .35rem; left: .35rem; z-index: 1; padding: .1rem .4rem; border-radius: .3rem; font-size: .75rem; font-weight: 700; color: #1d1a38; background: var(--unrated); }
 .mark.owned { background: #bfe8c4; }
 .mark.wanted { background: #ffd58a; }
-.marking { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 0; }
+.marking { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mark-toggle[aria-pressed="false"] { background: none; color: var(--link); box-shadow: inset 0 0 0 2px var(--link); }
+.mark-toggle[aria-pressed="false"]:hover { background: var(--ground); }
 .mark-toggle[aria-pressed="true"] { background: #bfe8c4; color: #1d1a38; }
 .mark-toggle[aria-pressed="true"]::before { content: "✓ "; }
-.rating { display: inline-flex; align-items: center; gap: .4rem; }
-.personal { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin: .75rem 0 0; }
+/* What the visitor writes about the game, apart from the data. */
+.mine { background: var(--ground); border-radius: .6rem; padding: 1rem 1.25rem 1.25rem; }
+.personal { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+.personal .rating, .personal .field { display: inline-flex; align-items: center; gap: .5rem; }
 .personal .note { display: grid; gap: .3rem; flex-basis: 100%; }
-.personal textarea { width: 100%; min-height: 4rem; font: inherit; }
+.personal :is(input, select, textarea) { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid #85819f; border-radius: .35rem; min-height: 2.5rem; padding: .3rem .6rem; }
+.personal textarea { width: 100%; min-height: 5rem; }
 .good { background: var(--good); }
 .fair { background: var(--fair); }
 .poor { background: var(--poor); }
@@ -95,17 +100,25 @@ dialog { width: min(100% - 1rem, 58rem); max-height: calc(100dvh - 1rem); border
 dialog::backdrop { background: rgb(19 17 38 / .75); }
 body:has(dialog[open]) { overflow: hidden; }
 /* Floating over the sheet without narrowing it. */
-.close { position: sticky; top: .75rem; z-index: 1; display: block; width: fit-content; height: 2.5rem; margin: .75rem .75rem -3.25rem auto; }
+.close { position: sticky; top: .75rem; z-index: 1; display: block; width: 2.75rem; height: 2.75rem; margin: .75rem .75rem -3.5rem auto; border: 0; border-radius: 50%; background: var(--ground); color: var(--ink); font: 700 1.1rem/1 var(--pixel); cursor: pointer; }
+.close:hover { background: var(--line); }
 #sheet { padding: 1.5rem; display: grid; gap: 1.5rem; }
-#sheet h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); padding-right: 7rem; overflow-wrap: anywhere; }
+#sheet h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); padding-right: 3rem; overflow-wrap: anywhere; }
 #sheet h3 { font-size: 1.25rem; margin-bottom: .5rem; }
 #sheet header p { margin: .25rem 0 0; color: var(--soft); }
-.display { display: grid; grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: 1.25rem; align-items: center; }
+#sheet header .kind { margin-top: .4rem; color: var(--ink); font-weight: 700; }
+.hero { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.hero.coverless { grid-template-columns: minmax(0, 1fr); }
+.intro { display: grid; gap: 1rem; }
+.verdict { display: flex; align-items: center; gap: .75rem; }
+.verdict .score { font-size: 1.7rem; padding: 0 .6rem; border-radius: .4rem; }
+.verdict small { display: block; color: var(--soft); font-size: .85rem; }
+.display { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 1.5rem; align-items: center; }
 .screen { background: var(--shell-deep); border-radius: .8rem .8rem 2.5rem .8rem; padding: 1rem 1rem 1.6rem; }
 .screen div { aspect-ratio: 3 / 2; display: grid; place-items: center; background: #0f0d20; color: #aeaad0; }
 .screen img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
-.box { display: block; max-width: 100%; max-height: 17rem; margin: auto; }
-.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .75rem 1rem; margin: 0; }
+.box { display: block; max-width: 100%; max-height: 17rem; margin: 0 auto; border-radius: .4rem; }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .75rem 1rem; margin: 0; }
 .facts dt { color: var(--soft); font-size: .85rem; }
 .facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .story { max-width: 68ch; margin: 0; white-space: pre-line; line-height: 1.6; }
@@ -122,6 +135,10 @@ body:has(dialog[open]) { overflow: hidden; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .display { grid-template-columns: minmax(0, 1fr); }
   #sheet { padding: 1rem; }
+  #sheet h2 { font-size: 1.35rem; }
+  .hero { grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; }
+  .hero:not(.coverless) .intro { display: contents; }
+  .hero:not(.coverless) :is(.verdict, .marking) { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
