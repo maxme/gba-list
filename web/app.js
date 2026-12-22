@@ -337,6 +337,15 @@ function describe(game) {
     line.lang = lang;
     head.append(line);
   }
+  const kind = [I18N.type(game.type), game.year].filter(Boolean).join(" · ");
+  if (kind) head.append(element("p", "kind", kind));
+
+  // The average, with the number of reviews behind it: 91 from one review is not 91 from seventeen.
+  const verdict = element("div", "verdict");
+  verdict.append(element("b", "score " + grade(game.average), game.average === null ? "–" : Math.round(game.average)));
+  const basis = element("span", "", game.average === null ? t("score.none") : t("game.averageOf"));
+  if (game.average !== null) basis.append(element("small", "", t("game.reviews", { n: game.count })));
+  verdict.append(basis);
 
   const marking = element("div", "marking");
   for (const mark of MARK_NAMES) {
@@ -345,7 +354,10 @@ function describe(game) {
     button.setAttribute("aria-pressed", String(markOf(game) === mark));
     button.addEventListener("click", () => {
       toggleMark(game.id, mark);
-      describe(game);
+      // The buttons change in place: drawing the sheet again would lose the keyboard focus.
+      for (const other of MARK_NAMES) {
+        marking.querySelector("." + other).setAttribute("aria-pressed", String(markOf(game) === other));
+      }
       updateCard(game);
     });
     marking.append(button);
@@ -359,10 +371,10 @@ function describe(game) {
     setProgress(game.id, { rating: select.value === "" ? "" : Number(select.value) });
   });
   rating.append(select);
-  marking.append(rating);
 
-  // The acquisition date and the personal note, saved as they are typed.
+  // The rating, the acquisition date and the personal note, saved as they are typed.
   const personal = element("div", "personal");
+  personal.append(rating);
   const field = element("label", "field", t("game.acquired") + " ");
   const input = document.createElement("input");
   input.type = "date";
@@ -378,7 +390,17 @@ function describe(game) {
   noteField.append(area);
   personal.append(noteField);
 
-  const display = element("div", "display");
+  // The top of the sheet: the cover, beside the title, the average and the marks.
+  const hero = element("div", "hero");
+  const intro = element("div", "intro");
+  intro.append(head, verdict, marking);
+  if (boxArt(game)) {
+    const box = picture(boxArt(game), "box", t("game.coverAlt", { name: game.name }));
+    box.addEventListener("error", () => { box.remove(); hero.classList.add("coverless"); });
+    hero.append(box);
+  } else hero.classList.add("coverless");
+  hero.append(intro);
+
   const screen = element("div", "screen");
   const glass = element("div");
   const none = t("game.noScreen");
@@ -388,16 +410,8 @@ function describe(game) {
     glass.append(image);
   } else glass.append(none);
   screen.append(glass);
-  display.append(screen);
-  if (boxArt(game)) {
-    const box = picture(boxArt(game), "box", t("game.coverAlt", { name: game.name }));
-    box.addEventListener("error", () => box.remove());
-    display.append(box);
-  }
 
   const facts = element("dl", "facts");
-  fact(facts, t("game.type"), I18N.type(game.type));
-  fact(facts, t("game.year"), game.year);
   fact(facts, t("game.developer"), game.developer);
   fact(facts, t("game.publisher"), game.publisher);
   fact(facts, t("game.quick"), game.quick === null ? "" : hours(game.quick));
@@ -405,7 +419,10 @@ function describe(game) {
   fact(facts, t("game.full"), game.full === null ? "" : hours(game.full));
   fact(facts, t("game.votes"), game.votes === null ? "" : game.votes.toLocaleString(I18N.locale()));
 
-  const parts = [head, marking, personal, display, facts];
+  const display = element("div", "display");
+  display.append(screen, facts);
+
+  const parts = [hero];
   // The summaries are written in French. A translation is shown in the interface language when there is one.
   const translated = I18N.lang !== "fr" ? game.translations[I18N.lang] : "";
   if (translated) {
@@ -417,6 +434,11 @@ function describe(game) {
     story.lang = "fr";
     parts.push(section(t("game.summary"), story));
   }
+
+  parts.push(display);
+  const mine = section(t("game.mine"), personal);
+  mine.className = "mine";
+  parts.push(mine);
 
   const marks = element("ul", "marks");
   const [otherMean, otherCount] = game.others;
@@ -431,8 +453,7 @@ function describe(game) {
     item.append(element("span", "", source), bar, element("b", "", Math.round(mark)));
     marks.append(item);
   }
-  const title = game.average === null ? t("game.scores") : t("game.average", { score: Math.round(game.average) });
-  parts.push(section(title, rows.length ? marks : element("p", "", t("game.noScores"))));
+  parts.push(section(t("game.scores"), rows.length ? marks : element("p", "", t("game.noScores"))));
 
   if (game.article && game.article.startsWith("https://")) {
     const link = element("a", "", t("game.wikipedia"));
@@ -504,6 +525,8 @@ $("#prev").addEventListener("click", () => step(-1));
 $("#next").addEventListener("click", () => step(1));
 document.addEventListener("keydown", (event) => {
   if (!dialog.open || event.altKey || event.ctrlKey || event.metaKey) return;
+  // In a field, the arrows move the cursor or change the value, not the game.
+  if (event.target.closest("input, select, textarea")) return;
   if (event.key === "ArrowLeft") step(-1);
   else if (event.key === "ArrowRight") step(1);
 });
