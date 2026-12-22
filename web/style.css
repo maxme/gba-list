@@ -181,11 +181,22 @@ main.wrap { padding-top: 1.25rem; }
 .tier-board { display: grid; gap: .5rem; margin: 1rem 0; }
 .tier-row { display: grid; grid-template-columns: 3.5rem 1fr; gap: .5rem; align-items: stretch; background: var(--surface); border-radius: .6rem; padding: .5rem; min-height: 4.5rem; }
 .tier-label { margin: 0; display: grid; place-items: center; font-size: 1.6rem; border-radius: .4rem; color: #1d1a38; background: var(--unrated); }
-.tier-row[data-tier="S"] .tier-label { background: #ff9f9f; }
-.tier-row[data-tier="A"] .tier-label { background: #ffc78a; }
-.tier-row[data-tier="B"] .tier-label { background: #ffe9a0; }
-.tier-row[data-tier="C"] .tier-label { background: #d4f0a6; }
-.tier-row[data-tier="D"] .tier-label { background: #bfe8c4; }
+:is(.tier-row[data-tier="S"] .tier-label, .tier-label[data-tier="S"]) { background: #ff9f9f; }
+:is(.tier-row[data-tier="A"] .tier-label, .tier-label[data-tier="A"]) { background: #ffc78a; }
+:is(.tier-row[data-tier="B"] .tier-label, .tier-label[data-tier="B"]) { background: #ffe9a0; }
+:is(.tier-row[data-tier="C"] .tier-label, .tier-label[data-tier="C"]) { background: #d4f0a6; }
+:is(.tier-row[data-tier="D"] .tier-label, .tier-label[data-tier="D"]) { background: #bfe8c4; }
+/* Choosing the tier of one game: centred, or at the bottom of a small screen, near the thumb. */
+.picker { width: min(100% - 2rem, 26rem); }
+.picker h2 { font-size: 1.2rem; padding: 1.25rem 4rem 0 1.25rem; overflow-wrap: anywhere; }
+.picker-tiers { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; padding: 1rem 1.25rem; }
+.picker-tiers .tier-label { height: 3.25rem; border: 0; font-family: inherit; font-weight: 700; cursor: pointer; }
+.picker [aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 2px; }
+.picker :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.picker-more { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1.25rem 1.25rem; }
+@media (max-width: 40rem) {
+  .picker { width: 100%; max-width: none; margin: auto 0 0; border-radius: 1rem 1rem 0 0; }
+}
 .tier-pool { margin-top: 1.5rem; }
 .tier-pool h2 { font-size: 1.1rem; }
 .tier-items { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-content: flex-start; }

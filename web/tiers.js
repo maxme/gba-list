@@ -104,7 +104,8 @@ function showSource(key, vars = {}) {
   $("#source").textContent = t(key, vars);
 }
 
-// One game on the board: its cover and title link to the list. Dragging it sets its tier.
+// One game on the board. Dragging it sets its tier; so does choosing it, by touch, click or keyboard,
+// which opens the picker. The link still leads to the sheet, in a new tab for instance.
 function item(game) {
   const li = document.createElement("li");
   li.className = "tier-item";
@@ -118,7 +119,12 @@ function item(game) {
   li.addEventListener("dragend", () => li.classList.remove("dragging"));
   const link = document.createElement("a");
   link.href = "index.html#" + encodeURIComponent(game.id);
-  link.addEventListener("click", () => { try { sessionStorage.setItem("gba-return", "tiers.html"); } catch {} });
+  link.setAttribute("aria-haspopup", "dialog");
+  link.addEventListener("click", (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openPicker(game);
+  });
   const title = titleOf(game);
   if (boxArt(game)) {
     const art = document.createElement("img");
@@ -169,15 +175,46 @@ for (const zone of document.querySelectorAll("[data-drop]")) {
     zone.classList.remove("over");
     const id = event.dataTransfer.getData("text/plain");
     if (!id) return;
-    // An empty data-drop is the pool: the game has no tier.
-    if (zone.dataset.drop) tiers[id] = zone.dataset.drop;
-    else delete tiers[id];
-    backup = null;
-    undo.hidden = true;
-    saveTiers();
-    render();
+    place(id, zone.dataset.drop); // an empty data-drop is the pool
   });
 }
+
+// Sets the tier of a game; an empty tier puts it back in the pool.
+function place(id, tier) {
+  if (tier) tiers[id] = tier;
+  else delete tiers[id];
+  backup = null;
+  undo.hidden = true;
+  saveTiers();
+  render();
+}
+
+// The picker: the five tiers for one game, and the way to its sheet.
+const picker = $("#picker");
+let picked = "";
+
+function openPicker(game) {
+  picked = game.id;
+  $("#picker-title").textContent = titleOf(game);
+  $("#picker-sheet").href = "index.html#" + encodeURIComponent(game.id);
+  for (const button of picker.querySelectorAll("[data-tier]")) {
+    if (button.dataset.tier) button.setAttribute("aria-label", t("tiers.place", { tier: button.dataset.tier }));
+    button.setAttribute("aria-pressed", String((tiers[game.id] || "") === button.dataset.tier));
+  }
+  picker.showModal();
+}
+
+for (const button of picker.querySelectorAll("[data-tier]")) {
+  button.addEventListener("click", () => {
+    place(picked, button.dataset.tier);
+    picker.close();
+    // The board was drawn again: the focus follows the game to its new place.
+    document.querySelector(`.tier-item[data-id="${CSS.escape(picked)}"] a`)?.focus();
+  });
+}
+picker.querySelector(".close").addEventListener("click", () => picker.close());
+picker.addEventListener("click", (event) => { if (event.target === picker) picker.close(); });
+$("#picker-sheet").addEventListener("click", () => { try { sessionStorage.setItem("gba-return", "tiers.html"); } catch {} });
 
 // The tiers before the last reset: "Annuler" brings them back. Any move cancels it.
 let backup = null;

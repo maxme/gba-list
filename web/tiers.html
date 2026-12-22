@@ -34,7 +34,7 @@
   </header>
 
   <main id="main" class="wrap">
-    <p class="help" data-i18n="tiers.help">Rangez les jeux que vous possédez en niveaux, de S (le meilleur) à D.</p>
+    <p class="help" data-i18n="tiers.help">Rangez les jeux que vous possédez en niveaux, de S (le meilleur) à D : faites glisser un jeu, ou touchez-le pour choisir son niveau.</p>
     <p id="tiers-count" class="progress" role="status"></p>
 
     <section class="tier-board" aria-label="Niveaux" data-i18n-attr="aria-label:tiers.boardLabel">
@@ -54,6 +54,22 @@
     <p class="actions"><button type="button" id="reset" class="button" data-i18n="tiers.reset">Remettre tous les jeux dans « Pas encore classés »</button>
       <button type="button" id="undo" class="button" hidden data-i18n="tiers.undo">Annuler</button></p>
   </main>
+
+  <dialog id="picker" class="picker" aria-labelledby="picker-title">
+    <button type="button" class="close" aria-label="Fermer" title="Fermer" data-i18n-attr="aria-label:game.close;title:game.close">✕</button>
+    <h2 id="picker-title"></h2>
+    <div class="picker-tiers">
+      <button type="button" class="tier-label" data-tier="S">S</button>
+      <button type="button" class="tier-label" data-tier="A">A</button>
+      <button type="button" class="tier-label" data-tier="B">B</button>
+      <button type="button" class="tier-label" data-tier="C">C</button>
+      <button type="button" class="tier-label" data-tier="D">D</button>
+    </div>
+    <div class="picker-more">
+      <button type="button" class="button quiet" data-tier="" data-i18n="tiers.unranked">Pas classé</button>
+      <a id="picker-sheet" href="index.html" data-i18n="tiers.sheet">Voir la fiche</a>
+    </div>
+  </dialog>
 
   <footer class="wrap">
     <p data-i18n="footer.unofficial">Site non officiel, sans lien avec Nintendo.</p>
