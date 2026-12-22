@@ -188,7 +188,6 @@ function render() {
   const count = (n) => n.toLocaleString(I18N.locale());
 
   $("#owned-count").textContent = count(owned.length);
-  $("#owned-count").textContent = count(owned.length);
   $("#wanted-count").textContent = count(wanted.length);
   $("#ranked-count").textContent = count(ranked);
 
@@ -197,12 +196,14 @@ function render() {
   fillTypes(owned);
   $("#start").hidden = owned.length + wanted.length > 0;
 
-  // Well-rated games, with enough reviews, that carry no mark yet.
+  // Until a game is ranked, suggestions.js has nothing to go on: well-rated games, with enough
+  // reviews, that carry no mark yet are shown in its place. The two lists are never shown together.
+  const personal = games.some((game) => Object.hasOwn(tiers, game.id) && ["S", "A", "B", "C", "D"].includes(tiers[game.id]));
   const discover = games
     .filter((game) => !markOf(game) && game.average !== null && game.count >= 3)
     .sort((a, b) => b.average - a.average || b.count - a.count || byTitle(a, b))
     .slice(0, DISCOVER);
-  $("#discover").hidden = discover.length === 0;
+  $("#discover").hidden = personal || discover.length === 0;
   $("#discover-list").replaceChildren(...discover.map((game) => item(game)));
 }
 

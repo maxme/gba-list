@@ -91,6 +91,12 @@ test("suggest: skips owned and ranked games, at most ten, same result twice", ()
   assert.deepEqual(R.suggest(catalogue, tiers, marks), first);
 });
 
+test("suggest: a game marked as wanted is not suggested, it is already on the list of wishes", () => {
+  const ids = R.suggest(catalogue, tiers, { ...marks, near: "wanted" }).items.map((item) => item.id);
+  assert.ok(ids.length > 0);
+  assert.ok(!ids.includes("near"));
+});
+
 test("suggest: every seed gives valid suggestions from the pool", () => {
   for (const seed of [0, 1, 2, 3, 4, 5]) {
     const ids = R.suggest(catalogue, tiers, marks, { seed }).items.map((item) => item.id);

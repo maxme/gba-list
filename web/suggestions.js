@@ -77,8 +77,10 @@ function card({ id }) {
 function render() {
   if (!catalogue.length) return;
   const result = GBARecommend.suggest(catalogue, loadJSON(TIERS_KEY), loadJSON(MARKS), { seed });
-  $("#suggestions-empty").hidden = !result.empty;
-  $("#suggestions-again").hidden = result.empty;
+  // Nothing ranked yet: dashboard.js shows the best-rated games instead.
+  $("#suggestions").hidden = result.empty;
+  $("#suggestions-empty").hidden = result.items.length > 0;
+  $("#suggestions-again").hidden = result.items.length === 0;
   $("#suggestion-list").replaceChildren(...result.items.map(card));
 }
 
@@ -109,7 +111,6 @@ async function start() {
     $("#suggestions-empty").hidden = false;
     return;
   }
-  $("#suggestions").hidden = false;
   render();
 }
 
