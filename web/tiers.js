@@ -102,6 +102,8 @@ async function download(url, wait) {
 function showSource(key, vars = {}) {
   source = { key, vars };
   $("#source").textContent = t(key, vars);
+  // The usual message is left out on small screens; a failure never is.
+  $("#source").classList.toggle("routine", key === "source.copy" || key === "source.sheet");
 }
 
 // One game on the board. Dragging it sets its tier; so does choosing it, by touch, click or keyboard,

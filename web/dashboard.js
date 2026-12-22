@@ -103,6 +103,8 @@ async function download(url, wait) {
 function showSource(key, vars = {}) {
   source = { key, vars };
   $("#source").textContent = t(key, vars);
+  // The usual message is left out on small screens; a failure never is.
+  $("#source").classList.toggle("routine", key === "source.copy" || key === "source.sheet");
 }
 
 const grade = (mark) => (mark === null ? "unrated" : mark >= 75 ? "good" : mark >= 60 ? "fair" : "poor");

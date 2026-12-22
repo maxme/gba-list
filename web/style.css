@@ -42,6 +42,8 @@ h1 { font-size: clamp(1.9rem, 5vw, 3.1rem); }
 .controls { display: flex; flex-wrap: wrap; gap: .6rem .9rem; align-items: end; }
 .controls label { display: grid; gap: .15rem; font-size: .85rem; }
 .controls .search { flex: 1 1 15rem; }
+.filter-list { display: contents; }
+.filter-toggle, .short-label { display: none; }
 .controls .check { display: flex; align-items: center; gap: .4rem; min-height: 2.5rem; }
 input[type="search"], select { font: inherit; color: var(--ink); background: var(--surface); border: 0; border-radius: .35rem; height: 2.5rem; padding: 0 .6rem; min-width: 0; }
 input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: #8f84f0; }
@@ -54,11 +56,19 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: #8f84f0;
 
 .summary { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin-top: 1.25rem; }
 .summary p { margin: 0 auto 0 0; font-weight: 700; }
+.summary .sort { display: flex; align-items: center; gap: .5rem; }
+.summary select { border: 1px solid #85819f; }
 .summary .check { display: flex; align-items: center; gap: .4rem; min-height: 2.5rem; cursor: pointer; }
 .help { margin: .25rem 0 0; color: var(--soft); font-size: .9rem; }
 
 .grid { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 1.5rem 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr)); }
-.grid > li { display: flex; }
+.grid > li { position: relative; display: flex; }
+/* Over the cover: + marks the game as owned, ✓ says that it is. */
+.quick { position: absolute; top: .35rem; right: .35rem; z-index: 1; width: 2.5rem; height: 2.5rem; padding: 0; border: 2px solid #3b3486; border-radius: 50%; background: #fbfbff; color: #3b3486; font: 700 1.4rem/1 var(--pixel); cursor: pointer; }
+.quick::before { content: "+"; }
+.quick:hover { background: #d5d1ff; }
+.quick[aria-pressed="true"] { background: #bfe8c4; color: #1d1a38; border-color: #1d1a38; }
+.quick[aria-pressed="true"]::before { content: "✓"; }
 .card { flex: 1; display: flex; flex-direction: column; gap: .4rem; color: inherit; text-decoration: none; }
 .art { position: relative; display: grid; place-items: center; aspect-ratio: 1; background: var(--surface); border-radius: .5rem; overflow: hidden; }
 .grid.wide .art { aspect-ratio: 5 / 4; }
@@ -69,11 +79,11 @@ input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: #8f84f0;
 .title { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .subtitle { color: var(--soft); font-size: .9rem; line-height: 1.25; overflow-wrap: anywhere; }
 .subtitle:lang(ja) { font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif; }
+.meta small { display: block; font-size: inherit; }
 .meta { display: flex; justify-content: space-between; gap: .5rem; align-items: end; margin-top: auto; color: var(--soft); font-size: .85rem; line-height: 1.3; }
 .score { flex: none; min-width: 2.4rem; text-align: center; font: 600 1.15rem/1.6 var(--pixel); color: #1d1a38; border-radius: .3rem; background: var(--unrated); }
 .score.unrated { color: var(--ink); }
 .mark { position: absolute; top: .35rem; left: .35rem; z-index: 1; padding: .1rem .4rem; border-radius: .3rem; font-size: .75rem; font-weight: 700; color: #1d1a38; background: var(--unrated); }
-.mark.owned { background: #bfe8c4; }
 .mark.wanted { background: #ffd58a; }
 .marking { display: flex; flex-wrap: wrap; gap: .5rem; }
 .mark-toggle[aria-pressed="false"] { background: none; color: var(--link); box-shadow: inset 0 0 0 2px var(--link); }
@@ -217,17 +227,33 @@ main.wrap { padding-top: 1.25rem; }
 .actions [hidden] { display: none !important; }
 .sync-form label { display: flex; flex-direction: column; gap: .25rem; }
 
-/* Small screens: title and language on one row, the four menu entries in two rows below. */
+/* Small screens: title and language on one row, the menu in one line below, the filters folded. */
 @media (max-width: 40rem) {
-  .masthead { padding: 1rem 0 .75rem; }
+  .masthead { padding: .75rem 0 0; }
   h1 { font-size: 1.35rem; }
-  .masthead-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: start; }
+  .masthead-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: center; row-gap: .25rem; }
   .masthead-actions { display: contents; }
   .masthead-top .language { grid-row: 1; grid-column: 2; }
   .language select { max-width: 7rem; height: 2.25rem; }
-  .site-nav { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
-  .site-nav a { text-align: center; padding: .4rem .5rem; font-size: .95rem; }
-  .source { font-size: .85rem; }
+  .site-nav { grid-column: 1 / -1; justify-content: space-between; gap: 0; }
+  .site-nav a { padding: .6rem .1rem; border: 0; border-radius: 0; color: #d5d1ff; font-size: clamp(.8rem, 4vw, .95rem); }
+  .site-nav a[aria-current="page"] { background: none; color: #fff; box-shadow: inset 0 -3px #fff; }
+  .long-label { display: none; }
+  .short-label { display: inline; }
+  .masthead .wrap > p { font-size: .85rem; margin-bottom: 0; padding-bottom: .75rem; }
+  .source.routine, .progress { display: none; }
+  .search span, .summary .sort span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .controls .search { flex: 1 1 0; }
+  .controls .search input { width: 100%; }
+  .filter-toggle { display: block; height: 2.5rem; padding: 0 .9rem; border: 2px solid rgb(255 255 255 / .5); border-radius: .35rem; background: none; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .filter-toggle[aria-expanded="true"] { background: #fff; color: var(--shell-deep); }
+  .filter-list { display: none; }
+  .filter-list.open { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: .4rem .6rem; }
+  .summary { gap: .5rem; margin-top: 0; }
+  .summary .button { padding: .5rem .9rem; }
+  .summary .sort { flex: 0 1 9.25rem; min-width: 0; }
+  .summary .sort select { width: 100%; }
+  .quick { width: 2.75rem; height: 2.75rem; }
   .toolbar { padding: .5rem 0; }
   .controls { gap: .4rem .6rem; }
   main.wrap { padding-top: .75rem; }

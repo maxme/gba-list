@@ -21,8 +21,8 @@
         <div class="masthead-actions">
           <nav class="site-nav" aria-label="Menu principal" data-i18n-attr="aria-label:nav.label">
             <a href="index.html" aria-current="page" data-i18n="nav.catalogue">Catalogue</a>
-            <a href="dashboard.html" data-i18n="nav.dashboard">Ma collection</a>
-            <a href="tiers.html" data-i18n="nav.tiers">Mon classement</a>
+            <a href="dashboard.html"><span class="long-label" data-i18n="nav.dashboard">Ma collection</span><span class="short-label" data-i18n="nav.dashboardShort">Collection</span></a>
+            <a href="tiers.html"><span class="long-label" data-i18n="nav.tiers">Mon classement</span><span class="short-label" data-i18n="nav.tiersShort">Classement</span></a>
             <a href="settings.html" data-i18n="nav.settings">Réglages</a>
           </nav>
           <label class="language"><span class="visually-hidden" data-i18n="lang.label">Langue de l’interface</span>
@@ -37,14 +37,26 @@
     <div class="wrap controls">
       <label class="search"><span data-i18n="filter.search">Chercher un titre</span>
         <input type="search" name="q" autocomplete="off" data-i18n-attr="placeholder:filter.searchPlaceholder" placeholder="Metroid, Castlevania…"></label>
-      <label><span data-i18n="filter.type">Type de jeu</span><select name="type"><option value="" data-i18n="filter.allTypes">Tous</option></select></label>
-      <label><span data-i18n="filter.year">Année</span><select name="year"><option value="" data-i18n="filter.allYears">Toutes</option></select></label>
-      <label id="time-filter" hidden><span data-i18n="filter.time">Durée normale</span>
-        <select name="time"><option value="" data-i18n="filter.anyTime">Peu importe</option><option value="5" data-i18n="filter.upTo" data-i18n-vars='{"n":5}'>5 h au plus</option><option value="10" data-i18n="filter.upTo" data-i18n-vars='{"n":10}'>10 h au plus</option><option value="20" data-i18n="filter.upTo" data-i18n-vars='{"n":20}'>20 h au plus</option></select></label>
-      <label><span data-i18n="filter.marks">Dans ma collection</span>
-        <select name="mark"><option value="" data-i18n="filter.allMarks">Tous</option><option value="owned" data-i18n="filter.owned">Possédés</option><option value="wanted" data-i18n="filter.wanted">Envies</option><option value="none" data-i18n="filter.unmarked">Hors collection</option></select></label>
-      <label><span data-i18n="filter.sort">Trier par</span>
-        <select name="sort">
+      <button type="button" id="filter-toggle" class="filter-toggle" aria-expanded="false" aria-controls="filter-list" data-i18n="filter.toggle">Filtres</button>
+      <div id="filter-list" class="filter-list">
+        <label><span data-i18n="filter.type">Type de jeu</span><select name="type"><option value="" data-i18n="filter.allTypes">Tous</option></select></label>
+        <label><span data-i18n="filter.year">Année</span><select name="year"><option value="" data-i18n="filter.allYears">Toutes</option></select></label>
+        <label id="time-filter" hidden><span data-i18n="filter.time">Durée normale</span>
+          <select name="time"><option value="" data-i18n="filter.anyTime">Peu importe</option><option value="5" data-i18n="filter.upTo" data-i18n-vars='{"n":5}'>5 h au plus</option><option value="10" data-i18n="filter.upTo" data-i18n-vars='{"n":10}'>10 h au plus</option><option value="20" data-i18n="filter.upTo" data-i18n-vars='{"n":20}'>20 h au plus</option></select></label>
+        <label><span data-i18n="filter.marks">Dans ma collection</span>
+          <select name="mark"><option value="" data-i18n="filter.allMarks">Tous</option><option value="owned" data-i18n="filter.owned">Possédés</option><option value="wanted" data-i18n="filter.wanted">Envies</option><option value="none" data-i18n="filter.unmarked">Hors collection</option></select></label>
+      </div>
+    </div>
+  </form>
+
+  <main id="main" class="wrap">
+    <div class="summary">
+      <p id="count" role="status" tabindex="-1"></p>
+      <p id="progress" class="progress" role="status"></p>
+      <button type="button" id="clear" class="button quiet" hidden data-i18n="list.reset">Effacer les filtres</button>
+      <button type="button" id="random" class="button quiet"><span class="long-label" data-i18n="list.random">Un jeu au hasard</span><span class="short-label" data-i18n="list.randomShort">Au hasard</span></button>
+      <label class="sort"><span data-i18n="filter.sort">Trier par</span>
+        <select name="sort" form="filters">
           <option value="best" data-i18n="sort.best">Mieux notés</option>
           <option value="worst" data-i18n="sort.worst">Moins bien notés</option>
           <option value="most" data-i18n="sort.most">Le plus de notes</option>
@@ -57,14 +69,6 @@
           <option value="long" hidden data-i18n="sort.long">Plus longs</option>
           <option value="marks" data-i18n="sort.marks">Ma collection d’abord</option>
         </select></label>
-    </div>
-  </form>
-
-  <main id="main" class="wrap">
-    <div class="summary">
-      <p id="count" role="status"></p>
-      <p id="progress" class="progress" role="status"></p>
-      <button type="button" id="random" class="button" data-i18n="list.random">Un jeu au hasard</button>
     </div>
     <ul id="games" class="grid"></ul>
     <div id="empty" class="empty" hidden>
