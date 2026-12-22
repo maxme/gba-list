@@ -207,11 +207,12 @@ const boxArt = (game) => {
   return chosen || game.cover || game.japaneseCover || game.usCover || game.euCover;
 };
 
-// The small label on a cover: owned or wanted, when the game is marked.
-function paintMark(art, game) {
-  art.querySelector(":scope > .mark")?.remove();
+// The marks of a game in the grid: the pressed button when it is owned, a label when it is wanted.
+function paintMark(item, game) {
   const mark = markOf(game);
-  if (mark) art.append(element("span", "mark " + mark, t("mark." + mark)));
+  item.querySelector(".quick").setAttribute("aria-pressed", String(mark === "owned"));
+  item.querySelector(".mark")?.remove();
+  if (mark === "wanted") item.querySelector(".art").append(element("span", "mark wanted", t("mark.wanted")));
 }
 
 function card(game) {
@@ -229,7 +230,6 @@ function card(game) {
     cover.addEventListener("error", () => { cover.replaceWith(missing()); art.classList.remove("pending"); });
     art.append(cover);
   } else art.append(missing());
-  paintMark(art, game);
   // The screenshot is only downloaded when the card is pointed at.
   if (game.screen) {
     const preview = () => {
@@ -254,10 +254,24 @@ function card(game) {
   const score = element("span", "score " + grade(game.average), game.average === null ? "–" : Math.round(game.average));
   score.title = game.average === null ? t("score.none") : t("score.title", { n: game.count });
   score.setAttribute("aria-label", game.average === null ? t("score.none") : t("score.aria", { score: Math.round(game.average) }));
-  meta.append(element("span", "", facts), score);
+  const basis = element("span", "", facts);
+  // A single review is weak evidence: it is said beside the score.
+  if (game.count === 1) basis.append(element("small", "", t("game.reviews", { n: 1 })));
+  meta.append(basis, score);
   link.append(meta);
+  // Beside the link and not inside it: marks the game as owned without opening its sheet. The list
+  // is not filtered again, so that the game stays under the finger.
+  const quick = element("button", "quick");
+  quick.type = "button";
+  quick.setAttribute("aria-label", t("card.own", { name: main }));
   const item = element("li");
-  item.append(link);
+  quick.addEventListener("click", () => {
+    toggleMark(game.id, "owned");
+    updateProgress();
+    paintMark(item, game);
+  });
+  item.append(link, quick);
+  paintMark(item, game);
   return item;
 }
 
@@ -299,6 +313,10 @@ function refresh() {
   $("#count").textContent = t("list.count", { n: found.length });
   $("#empty").hidden = found.length > 0;
   $("#random").hidden = found.length === 0;
+  // The folded filters say how many are in use.
+  const active = ["type", "year", "time", "mark"].filter((name) => wanted.get(name)).length;
+  $("#filter-toggle").textContent = active ? t("filter.toggleCount", { n: active }) : t("filter.toggle");
+  $("#clear").hidden = found.length === 0 || !(active || words.length);
   $("#games").replaceChildren();
   shown = 0;
   showMore();
@@ -470,7 +488,7 @@ function updateCard(game) {
   updateProgress();
   if (form.elements.mark.value) { refresh(); return; }
   const link = $("#games").querySelector(`a[data-id="${CSS.escape(game.id)}"]`);
-  if (link) paintMark(link.querySelector(".art"), game);
+  if (link) paintMark(link.parentElement, game);
 }
 
 // Previous or next game in the list shown, from the sheet or the keyboard arrows.
@@ -533,7 +551,21 @@ document.addEventListener("keydown", (event) => {
 window.addEventListener("hashchange", followAddress);
 form.addEventListener("submit", (event) => event.preventDefault());
 form.addEventListener("input", refresh);
-$("#reset").addEventListener("click", () => { form.reset(); refresh(); });
+form.elements.sort.addEventListener("input", refresh); // outside the form in the page, beside the count
+$("#filter-toggle").addEventListener("click", (event) => {
+  const open = $("#filter-list").classList.toggle("open");
+  event.currentTarget.setAttribute("aria-expanded", String(open));
+});
+// Clears the filters and keeps the order. The button pressed disappears: the focus goes to the count.
+for (const button of [$("#reset"), $("#clear")]) {
+  button.addEventListener("click", () => {
+    const order = form.elements.sort.value;
+    form.reset();
+    form.elements.sort.value = order;
+    refresh();
+    $("#count").focus();
+  });
+}
 $("#more").addEventListener("click", showMore);
 // Japanese boxes are wide: the frames of the grid follow.
 const frames = () => $("#games").classList.toggle("wide", coverMode === "jp");
@@ -556,6 +588,8 @@ function options(select, values) {
 function showSource(key, vars = {}) {
   source = { key, vars };
   $("#source").textContent = t(key, vars);
+  // The usual message is left out on small screens; a failure never is.
+  $("#source").classList.toggle("routine", key === "source.copy" || key === "source.sheet");
 }
 
 // The game types of the data, by their name in the interface language; the value stays the French name.
